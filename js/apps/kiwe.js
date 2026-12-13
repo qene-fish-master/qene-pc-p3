@@ -133,11 +133,35 @@ OS.register({id:'kiwe',name:'Kiwe 安全管家',kw:'kiwe antivirus virus securit
   const fmtT=t=>new Date(t).toLocaleString('zh-TW',{hour12:false});
   const score=()=>{let s=100;if(!K().rt)s-=30;if(!K().lastScan||Date.now()-K().lastScan>7*864e5)s-=20;if(K().dbVer<MAXV)s-=15;if(pending.length)s-=25;if(FS.allKids('bin').length>30)s-=5;return Math.max(0,s)};
   const safe=()=>score()>=80&&!pending.length;
-  let bvLater=false;
-  const BROKEN='<section class="kwm" style="padding:28px"><h2>Kiwe 安全管家發生錯誤</h2><p class="kwt">核心元件遭到破壞（錯誤碼 0xBF15），病毒庫更新與掃描功能已停止運作。</p><div class="kwb"><button type="button" class="btn" data-a="bvretry">重試</button></div></section>';
+  let bvLater=false,coreBusy=false,coreTried=false;
+  const BROKEN='<section class="kwm" style="padding:28px"><h2>Kiwe 安全管家發生錯誤</h2><p class="kwt">核心元件遭到破壞（錯誤碼 0xBF15），病毒庫更新與掃描功能已停止運作。系統先前已嘗試重新安裝核心元件，但安裝失敗。</p><div class="kwb"><button type="button" class="btn" data-a="bvretry">重試</button></div></section>';
   const BVASK=()=>`<section class="kwm"><div class="kwh bad"><div class="kws">!</div><div><h2>偵測到 BlueFish 病毒破壞了系統</h2><p>病毒庫已過期，認不得它。要馬上升級病毒庫並全盤查殺嗎？</p></div></div><div class="kwb"><button type="button" class="btn pri" data-a="bvgo">立即升級並查殺</button><button type="button" class="btn" data-a="bvlater">稍後</button></div></section>`;
+  /* 核心元件被破壞後，自動嘗試重新安裝核心元件，跑到一半被病毒擋下來 */
+  async function playCoreInstall(){
+   if(coreBusy)return;coreBusy=true;coreTried=true;
+   root.innerHTML='<section class="kwm" style="padding:28px"><h2>Kiwe 安全管家發生錯誤</h2><p class="kwt">核心元件遭到破壞（錯誤碼 0xBF15）。</p><div class="kwbar"><i></i></div><p class="kwt small">準備安裝核心元件…</p></section>';
+   const bar=$('.kwbar i',root),txt=$('.kwt.small',root);
+   for(let p=0;p<=100;p+=5){
+    if(!root.isConnected){coreBusy=false;return} // 視窗已關閉
+    if(bar)bar.style.width=p+'%';
+    if(txt)txt.textContent=p<15?'準備安裝核心元件…':p<70?'正在嘗試安裝核心元件…':p<95?'正在驗證核心元件簽章…':'安裝失敗';
+    await wait(85);
+   }
+   coreBusy=false;
+   if(OS.virus&&OS.virus.kiweBroken()){
+    log('嘗試安裝核心元件失敗（0xBF15），防護功能持續停止運作','warn');
+    OS.sfx&&OS.sfx('error');
+    OS.toast('安裝失敗：找不到核心元件（0xBF15）');
+   }
+   render();
+  }
   function render(){
-   if(OS.virus&&OS.virus.kiweBroken()){root.innerHTML=BROKEN;return}
+   if(OS.virus&&OS.virus.kiweBroken()){
+    if(coreBusy)return;
+    if(!coreTried){playCoreInstall();return}
+    root.innerHTML=BROKEN;return;
+   }
+   coreTried=false; // 病毒已清除，下次又壞掉時重新播一次安裝流程
    if(OS.virus&&OS.virus.safeHard()&&K().dbVer<MAXV&&!bvLater&&!st.running){root.innerHTML=BVASK();return}
    const T=`<nav class="kwn"><div class="kwbrand"><span class="kwlogo">${svg('prot',20)}</span><div><b>Kiwe</b><small>安全管家</small></div></div>${TABS.map(([k,l])=>`<button type="button" data-t="${k}" class="${tab===k?'on':''}${k==='danger'?' dz':''}">${svg(k==='danger'?'skull':k,17)}<span>${l}</span>${k==='quar'&&K().quarantine.length?`<i>${K().quarantine.length}</i>`:''}${k==='scan'&&pending.length?`<i class="r">${pending.length}</i>`:''}</button>`).join('')}<div class="kwfoot ${safe()?'ok':'bad'}"><i></i>${safe()?'防護中':'需要注意'}</div></nav>`;
    root.innerHTML=T+`<section class="kwm">${P[tab]()}</section>`;
@@ -192,7 +216,7 @@ OS.register({id:'kiwe',name:'Kiwe 安全管家',kw:'kiwe antivirus virus securit
   root.addEventListener('click',async e=>{
    const tb=e.target.closest('[data-t]');if(tb){tab=tb.dataset.t;render();return}
    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
-   if(a==='bvretry'){OS.toast('重試失敗：核心元件無法載入（0xBF15）');return}
+   if(a==='bvretry'){playCoreInstall();return}
    if(a==='bvlater'){bvLater=true;render();return}
    if(a==='bvgo'){bvLater=true;tab='scan';await update();await run('full',true);return}
    if(a==='goscan'){if(pending.length){tab='scan';render()}else run('quick')}

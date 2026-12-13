@@ -15,7 +15,7 @@ const missingApps=()=>OS.CRIT_APPS.filter(id=>OS.apps[id]&&S.removed.includes(id
 const missingFiles=()=>(OS.CRIT_FILES||[]).map(f=>f.id).filter(id=>(S.removedFiles||[]).includes(id));
 const missing=()=>[...missingApps(),...missingFiles()]; // app id 和檔名共用一個清單（兩種 id 不會重複）
 const nameOf=id=>OS.apps[id]?OS.apps[id].name:id; // 檔案的 id 本身就是檔名
-const pathOf=id=>OS.apps[id]?'\\Program Files\\'+nameOf(id)+'.lnk':'\\Windows\\System32\\'+id;
+const pathOf=id=>OS.apps[id]?'\\Program Files\\'+nameOf(id)+'.lnk':'\\Qene\\System32\\'+id;
 function repairApps(){
  const miss=missing();
  if(missingApps().length)S.removed=S.removed.filter(id=>!OS.CRIT_APPS.includes(id));
@@ -170,6 +170,15 @@ async function tryContinue(){
 /* ---------- 各項功能 ---------- */
 const virusBlock=()=>!!(OS.virus&&OS.virus.hardActive());
 const BLOCKMSG='修復程序被不明程式（BlueFish）中斷，錯誤碼 0xBF15。這個問題無法在一般模式下修復，建議到「啟動設定」改用安全模式開機。';
+/* 中毒時重設此電腦：跑到一半被病毒攔截，什麼都不會改 */
+const resetBlocked=()=>!!(OS.virus&&OS.virus.active()&&!R.safe);
+async function blockReset(title,wipe){
+ const stop=38+Math.floor(Math.random()*27);
+ await ramp(title,p=>p<14?'正在準備重設…':p<30?(wipe?'正在刪除個人檔案與設定…':'正在備份你的檔案…'):'正在複製系統檔案…',0,stop);
+ if(OS.sfx)OS.sfx('error');
+ busy=false;
+ go('msg',{title,sub:'重設失敗：已被攔截',html:'<p>重設進行到 '+stop+'% 時，被不明程式（BlueFish）攔截，無法重設這台電腦。你的電腦沒有任何變更。</p><p>錯誤碼 0xBF15。請先到「啟動設定」改用安全模式開機，清除病毒後再重設。</p>',items:[{t:'返回',fn:back}]});
+}
 async function repair(){
  if(busy)return;
  const miss=missing();
@@ -194,11 +203,13 @@ async function uninstallUpdate(){
 }
 function refreshKeep(){
  if(busy)return;
+ if(resetBlocked()){blockReset('保留我的檔案',false);return}
  S.pend={kind:'refresh',pct:0};OS.saveNow();
  reboot('');
 }
 function resetAll(){
  if(busy)return;
+ if(resetBlocked()){blockReset('移除所有項目',true);return}
  S.pend={kind:'reset',pct:0};OS.saveNow();
  reboot('');
 }
@@ -221,7 +232,7 @@ function applyStartup(n){
   try{
    const log=['Qene 開機記錄 (ntbtlog)','啟動時間：'+new Date().toLocaleString('zh-TW'),'',
     ...OS.CRIT_APPS.map(id=>'載入 \\Program Files\\'+nameOf(id)+'.lnk　'+(S.removed.includes(id)?'失敗（遺失）':'成功')),
-    ...(OS.CRIT_FILES||[]).map(f=>'載入 \\Windows\\System32\\'+f.id+'　'+((S.removedFiles||[]).includes(f.id)?'失敗（遺失）':'成功')),
+    ...(OS.CRIT_FILES||[]).map(f=>'載入 \\Qene\\System32\\'+f.id+'　'+((S.removedFiles||[]).includes(f.id)?'失敗（遺失）':'成功')),
     '載入 Qene 商店、桌面與工作列　成功'].join('\n');
    OS.FS.create({parent:'root',name:'ntbtlog.txt',text:log,unique:true});
   }catch(e){console.error(e)}
@@ -233,7 +244,7 @@ function applyStartup(n){
 /* 命令提示字元 */
 function cmdPage(){
  return {title:'命令提示字元',
-  html:'<div class="wrc"><div class="wrco" role="log" aria-live="polite"></div><div class="wrci"><span>X:\\Windows\\System32&gt;</span><input type="text" spellcheck="false" autocomplete="off" aria-label="輸入指令"></div></div>',
+  html:'<div class="wrc"><div class="wrco" role="log" aria-live="polite"></div><div class="wrci"><span>X:\\Qene\\System32&gt;</span><input type="text" spellcheck="false" autocomplete="off" aria-label="輸入指令"></div></div>',
   after(){
    const out=$('.wrco',el),inp=$('.wrci input',el);
    const hist=[];let hi=0;
@@ -255,8 +266,8 @@ function cmdPage(){
      if(OS.baseCmds[n]){try{print(OS.baseCmds[n](args).join('\n')+'\n')}catch(e){print(e.message+'\n')}return}
     }
     if(c==='history'){print(hist.map((h,i)=>(i+1)+'  '+h).join('\n')+'\n');return}
-    if(c==='bcdedit'){print('Windows 開機載入器\n  描述　　　　QeneOS '+S.ver+'\n  裝置　　　　partition=C:\n  快速開機　　'+(S.fastBoot?'Yes':'No')+'\n');return}
-    if(c==='reagentc /info'){print('Windows RE 狀態：Enabled（模擬）\n');return}
+    if(c==='bcdedit'){print('Qene 開機載入器\n  描述　　　　QeneOS '+S.ver+'\n  裝置　　　　partition=C:\n  快速開機　　'+(S.fastBoot?'Yes':'No')+'\n');return}
+    if(c==='reagentc /info'){print('Qene RE 狀態：Enabled（模擬）\n');return}
     if(c==='diskpart'){print('Qene DiskPart（唯讀模擬）。可用 list disk、list volume。\n');return}
     if(c==='list disk'){print('磁碟 0　Qene SSD　連線　GPT\n');return}
     if(c==='list volume'){print('磁碟區 0　C　QeneOS　QFS　已使用 '+OS.U.fmtSize(OS.FS.stats().total)+'\n');return}
@@ -287,18 +298,18 @@ function cmdPage(){
     if(c==='exit'){back();return}
     if(c==='dir'){
      let o=' C:\\Program Files 的目錄\n'+OS.CRIT_APPS.map(id=>'  '+(S.removed.includes(id)?'<遺失>  ':'         ')+nameOf(id)+'.lnk').join('\n')+'\n';
-     if((OS.CRIT_FILES||[]).length)o+='\n C:\\Windows\\System32 的目錄\n'+OS.CRIT_FILES.map(f=>'  '+((S.removedFiles||[]).includes(f.id)?'<遺失>  ':'         ')+f.id).join('\n')+'\n';
+     if((OS.CRIT_FILES||[]).length)o+='\n C:\\Qene\\System32 的目錄\n'+OS.CRIT_FILES.map(f=>'  '+((S.removedFiles||[]).includes(f.id)?'<遺失>  ':'         ')+f.id).join('\n')+'\n';
      print(o);return}
     if(c==='sfc /scannow'){
      cmdBusy=true;inp.disabled=true;
      print('開始系統掃描。這個程序需要一些時間。');await T(600);
      print('開始系統掃描的驗證階段。');await T(900);
-     if(virusBlock()){print('Windows 資源保護無法執行要求的作業（0xBF15）。\n請改用安全模式開機後再試。\n');cmdBusy=false;inp.disabled=false;inp.focus();return}
+     if(virusBlock()){print('Qene 資源保護無法執行要求的作業（0xBF15）。\n請改用安全模式開機後再試。\n');cmdBusy=false;inp.disabled=false;inp.focus();return}
      const m=repairApps();
      print(m.length?'資源保護找到損毀的檔案，並且已經成功修復：'+m.map(nameOf).join('、')+'。\n':'資源保護找不到任何完整性違規。\n');
      cmdBusy=false;inp.disabled=false;inp.focus();return}
     if(/^bootrec \/(fixmbr|fixboot|rebuildbcd)$/.test(c)){cmdBusy=true;inp.disabled=true;await T(700);print('操作順利完成。\n');cmdBusy=false;inp.disabled=false;inp.focus();return}
-    if(c==='bootrec /scanos'){print('正在掃描所有磁碟中的 QeneOS 安裝...\n已找到 1 個 QeneOS 安裝\n總共找到的安裝：1\n[1] C:\\Windows\n');return}
+    if(c==='bootrec /scanos'){print('正在掃描所有磁碟中的 QeneOS 安裝...\n已找到 1 個 QeneOS 安裝\n總共找到的安裝：1\n[1] C:\\Qene\n');return}
     if(c==='chkdsk'){cmdBusy=true;inp.disabled=true;print('檔案系統類型是 QFS。');await T(700);print('Qene 已掃描檔案系統，沒有發現問題，不需要採取進一步動作。\n');cmdBusy=false;inp.disabled=false;inp.focus();return}
     if(c==='shutdown /r'){reboot();return}
     if(c==='shutdown /s'){powerOff();return}
@@ -307,7 +318,7 @@ function cmdPage(){
    inp.addEventListener('keydown',e=>{
     if(e.key==='Enter'){
      e.preventDefault();if(cmdBusy)return;
-     const v=inp.value;inp.value='';print('X:\\Windows\\System32>'+v);
+     const v=inp.value;inp.value='';print('X:\\Qene\\System32>'+v);
      if(v.trim()){hist.push(v);hi=hist.length}
      run(v).catch(err=>{console.error(err);cmdBusy=false;inp.disabled=false});
     }else if(e.key==='ArrowUp'&&hist.length){e.preventDefault();hi=Math.max(0,hi-1);inp.value=hist[hi]}
