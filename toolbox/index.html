@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>青魚工具箱 Qene Toolbox</title>
+<style>
+:root{--bg:#080d0e;--bg2:#101819;--bg3:#172325;--line:#1f2f2f;--tx:#e8f2f0;--mu:#8aa09d;--ac:#52e3d1;--err:#ff7b6b;--rail:0px;--sb:env(safe-area-inset-bottom,0px)}
+:root[data-t=light]{--bg:#eef5f3;--bg2:#fff;--bg3:#e3eeeb;--line:#d2e1de;--tx:#10201f;--mu:#566d6a;--ac:#0a8c80;--err:#c9382a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background-image:radial-gradient(800px 360px at 50% -120px,color-mix(in srgb,var(--ac) 16%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;background-attachment:fixed;overflow-x:hidden}
+header{position:fixed;top:0;left:var(--rail);right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:18px;letter-spacing:.04em;display:flex;gap:6px;white-space:nowrap}.logo b{color:var(--ac)}
+#q{flex:1;min-width:0;border-radius:999px;padding-left:40px;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2352e3d1' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center/16px}
+input,textarea,select,button{font:inherit;color:inherit;max-width:100%}
+input,textarea,select{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px;min-width:0}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input[type=checkbox]{width:20px;min-height:0;height:20px;accent-color:var(--ac)}input[type=range]{padding:0}
+input[type=color]{width:56px;flex:none;padding:3px}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;display:block}
+button{background:var(--ac);color:#04201d;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}
+button.g{background:color-mix(in srgb,var(--bg2) 70%,transparent);color:var(--tx);border:1px solid var(--line);font-weight:600}
+button:active{transform:scale(.97)}
+main{margin:0 0 0 var(--rail);padding:calc(76px + env(safe-area-inset-top)) max(14px,calc((100vw - var(--rail) - 1180px)/2)) calc(100px + var(--sb))}
+h2{font-size:14px;font-weight:700;margin:28px 0 12px;display:flex;align-items:center;gap:10px;color:var(--mu)}
+h2::after{content:"";flex:1;height:1px;background:var(--line);order:3}h2 small{font-weight:500;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.card{background:linear-gradient(160deg,var(--bg2),var(--bg3) 150%);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;color:var(--tx);font-weight:400;position:relative;min-height:112px;width:100%;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ac);transform:translateY(-2px)}
+.ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font:700 15px ui-monospace,monospace;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+.card b{display:block;font-size:15px;line-height:1.3}.card .d{display:block;color:var(--mu);font-size:12.5px;line-height:1.4;margin-top:3px}
+.grid.list{grid-template-columns:1fr}.grid.list .card{flex-direction:row;align-items:center;min-height:0}
+.star{position:absolute;right:10px;top:8px;color:var(--ac);font-size:14px;font-style:normal}
+nav{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(440px,calc(100% - 24px));display:flex;gap:4px;padding:4px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:18px;padding:7px 0;font-size:12px;font-weight:600;min-height:52px}
+nav button.on{background:var(--bg3);color:var(--ac)}nav i{display:block;font-style:normal;font-size:19px;line-height:1.2}
+#tool{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;overscroll-behavior:contain}
+#tool.open{display:block}
+.th{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.th h1{font-size:17px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb{max-width:820px;margin:auto;padding:18px max(14px,env(safe-area-inset-left)) calc(80px + var(--sb))}
+.help{color:var(--mu);font-size:13.5px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row>input,.row>select{flex:1 1 100px;width:auto}.row label{display:flex;gap:6px;align-items:center}
+.note{color:var(--mu);font-size:14px;min-height:20px}.err{color:var(--err)}
+.res{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
+.res div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);word-break:break-all}.res div:last-child{border:0}.res span{color:var(--mu)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{padding:0;min-height:58px;font-size:20px;background:var(--bg2);color:var(--tx);border:1px solid var(--line)}
+.keys .op{color:var(--ac)}.keys .eq{background:var(--ac);color:#04201d}
+.disp{font:700 clamp(24px,7vw,36px) ui-monospace,monospace;text-align:right;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;min-height:72px;word-break:break-all}
+.big{font:700 clamp(32px,10vw,52px) ui-monospace,monospace;text-align:center;margin:22px 0}
+canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+iframe{width:100%;height:280px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.todo{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.todo.done span{text-decoration:line-through;color:var(--mu)}.todo span{flex:1;min-width:0;word-break:break-all}
+.sw{height:56px;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.empty{text-align:center;color:var(--mu);padding:48px 0}
+#toast{position:fixed;left:50%;bottom:calc(86px + var(--sb));transform:translateX(-50%);background:var(--ac);color:#04201d;padding:9px 18px;border-radius:999px;z-index:20;display:none;font-weight:700;max-width:90vw}
+@media(max-width:480px){.logo{font-size:15px}.grid{gap:8px}.card{padding:12px}}
+@media(min-width:860px){:root{--rail:92px}nav{top:0;bottom:0;left:0;transform:none;width:var(--rail);border-radius:0;border-width:0 1px 0 0;flex-direction:column;justify-content:flex-start;padding:calc(80px + env(safe-area-inset-top)) 8px 8px;gap:6px;background:var(--bg)}main{padding-bottom:40px}#toast{bottom:30px}}
+@media(max-height:480px) and (orientation:landscape){nav{display:none}main{padding-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+nav .av{display:grid;place-items:center;width:22px;height:22px;margin:0 auto 1px;border-radius:50%;border:1.5px solid currentColor;font:700 12px/1 system-ui,sans-serif;color:currentColor}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);margin-bottom:12px;max-width:420px}
+.seg button{flex:1;background:none;color:var(--mu);border-radius:10px;min-height:40px}.seg button.on{background:var(--bg3);color:var(--ac)}
+.f{display:grid;gap:10px;max-width:420px}
+.me{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:16px;background:linear-gradient(160deg,var(--bg2),var(--bg3) 150%);margin-bottom:10px}
+.avl{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 22px system-ui,sans-serif;color:var(--ac);border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.ctl{display:flex;gap:8px;align-items:center}.ctl select{width:auto}
+:root[data-d=c] .grid:not(.list){grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+:root[data-d=c] .card{min-height:84px;padding:10px}
+</style></head><body>
+<header><div class="logo"><b>青魚</b>工具箱</div><input id="q" type="search" autocomplete="off"></header>
+<main id="main"></main>
+<nav id="nav"></nav><div id="tool"></div><div id="toast"></div>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),VER="V1.1";
+let S={theme:"dark",lang:"zh",layout:"grid",fav:[],recent:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("qene_s")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("qene_s",JSON.stringify(S))}catch(e){}};
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem("qene_"+k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem("qene_"+k,JSON.stringify(v))}catch(e){toast("儲存失敗 / Storage failed")}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tid;const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tid);tid=setTimeout(()=>t.style.display="none",1400)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("已複製 Copied")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy");toast("已複製 Copied")}catch(_){toast("複製失敗")}a.remove()}};
+const dl=(name,blob)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const res=(rows)=>`<div class="res">${rows.map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}</div>`;
+const nums=s=>(s.match(/-?\d+(\.\d+)?(e[+-]?\d+)?/gi)||[]).map(Number);
+const fmt=n=>Number.isFinite(n)?String(+n.toPrecision(12)):"無法計算";
+let cleanups=[];const later=f=>cleanups.push(f);
+
+/* ---------- text tool factory ---------- */
+const tx=(btns,help)=>c=>{
+ c.innerHTML=`<textarea id=i placeholder="輸入文字…"></textarea><div class=row>${btns.map((b,n)=>`<button data-n=${n}>${b[0]}</button>`).join("")}<button class=g id=cp>複製結果</button><button class=g id=cl>清除</button></div><textarea id=o readonly placeholder="結果"></textarea><div class="note" id=m></div>`;
+ const i=$("#i",c),o=$("#o",c),m=$("#m",c);
+ c.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{m.textContent="";m.className="note";try{if(!i.value&&!btns[b.dataset.n][2]){m.textContent="請先輸入內容";m.className="note err";return}o.value=btns[b.dataset.n][1](i.value)}catch(e){o.value="";m.textContent="錯誤："+e.message;m.className="note err"}});
+ $("#cp",c).onclick=()=>o.value?copy(o.value):toast("沒有可複製的結果");
+ $("#cl",c).onclick=()=>{i.value=o.value=m.textContent="";i.focus()};
+};
+const lines=s=>s.split(/\r?\n/);
+const b64e=s=>{const b=new TextEncoder().encode(s);let r="";b.forEach(x=>r+=String.fromCharCode(x));return btoa(r)};
+const b64d=s=>{const r=atob(s.trim().replace(/-/g,"+").replace(/_/g,"/"));return new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(r,x=>x.charCodeAt(0)))};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+
+/* ---------- tools ---------- */
+const CATS={calc:["計算工具","Calculators"],text:["文字工具","Text"],img:["圖像工具","Images"],file:["檔案工具","Files"],time:["時間工具","Time"],daily:["日常工具","Daily"],dev:["開發者工具","Developer"],device:["裝置工具","Device"],edu:["教育工具","Education"]};
+const TOOLS=[];const add=(id,cat,ic,zh,en,desc,help,fn)=>TOOLS.push({id,cat,ic,zh,en,desc,help,fn});
+
+add("calc","calc","+−","基本計算機","Calculator","加減乘除與括號","使用按鈕或鍵盤輸入算式，按等號計算。",c=>{
+ c.innerHTML=`<div class=disp id=d>0</div><div class=keys>${["C","(",")","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","⌫","="].map(k=>`<button class="${"÷×−+".includes(k)?"op":k=="="?"eq":""}">${k}</button>`).join("")}</div>`;
+ let e="";const d=$("#d",c);const show=()=>d.textContent=e||"0";
+ const ev=()=>{if(!e)return;try{const x=e.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");if(!/^[\d+\-*/().\s]+$/.test(x))throw 0;const r=Function('"use strict";return('+x+')')();if(!Number.isFinite(r))throw 0;e=fmt(r)}catch(_){e="";d.textContent="算式錯誤";return}show()};
+ const press=k=>{if(k=="C")e="";else if(k=="⌫")e=e.slice(0,-1);else if(k=="=")return ev();else e+=k;show()};
+ c.querySelectorAll("button").forEach(b=>b.onclick=()=>press(b.textContent));
+ const kh=ev2=>{if(!$("#calc-root")&&!c.isConnected)return;const k=ev2.key;if(/^[\d.()]$/.test(k))press(k);else if("+".includes(k))press("+");else if(k=="-")press("−");else if(k=="*")press("×");else if(k=="/"){ev2.preventDefault();press("÷")}else if(k=="Enter"||k=="=")press("=");else if(k=="Backspace")press("⌫");else if(k=="Escape")press("C")};
+ if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){document.addEventListener("keydown",kh);later(()=>document.removeEventListener("keydown",kh))}
+});
+add("percent","calc","%","百分比計算","Percentage","百分比、佔比與增減率","填入數字即時計算。",c=>{
+ c.innerHTML=`<p class=help>A 的 B% 是多少</p><div class=row><input id=a1 type=number placeholder="A"><input id=b1 type=number placeholder="B%"></div><div class=note id=r1></div>
+ <p class=help>A 是 B 的百分之幾</p><div class=row><input id=a2 type=number placeholder="A"><input id=b2 type=number placeholder="B"></div><div class=note id=r2></div>
+ <p class=help>由 A 變成 B 的增減率</p><div class=row><input id=a3 type=number placeholder="A（原值）"><input id=b3 type=number placeholder="B（新值）"></div><div class=note id=r3></div>`;
+ const v=id=>$("#"+id,c).value===""?NaN:+$("#"+id,c).value;
+ const up=()=>{const s=(id,x)=>$("#"+id,c).textContent=x;
+ s("r1",isNaN(v("a1")+v("b1"))?"":"= "+fmt(v("a1")*v("b1")/100));
+ s("r2",isNaN(v("a2")+v("b2"))?"":v("b2")==0?"B 不可為 0":"= "+fmt(v("a2")/v("b2")*100)+"%");
+ s("r3",isNaN(v("a3")+v("b3"))?"":v("a3")==0?"原值不可為 0":"= "+fmt((v("b3")-v("a3"))/Math.abs(v("a3"))*100)+"%")};
+ c.addEventListener("input",up)});
+add("avg","calc","x̄","平均數計算","Average","平均、中位數、總和","用逗號、空白或換行分隔數字。",c=>{
+ c.innerHTML=`<textarea id=i placeholder="例如 12, 15, 20"></textarea><div id=o></div>`;
+ $("#i",c).oninput=e=>{const n=nums(e.target.value);if(!n.length){$("#o",c).innerHTML="";return}const s=[...n].sort((a,b)=>a-b),sum=n.reduce((a,b)=>a+b,0),h=s.length>>1;
+ $("#o",c).innerHTML=res([["個數",n.length],["總和",fmt(sum)],["平均",fmt(sum/n.length)],["中位數",fmt(s.length%2?s[h]:(s[h-1]+s[h])/2)],["最小",s[0]],["最大",s[s.length-1]]])}});
+[["gcd","最大公因數","GCD","gcd"],["lcm","最小公倍數","LCM","lcm"]].forEach(([id,zh,en,m])=>add(id,"calc",m.toUpperCase().slice(0,2),zh,en,"輸入多個正整數","用逗號或空白分隔整數。",c=>{
+ c.innerHTML=`<input id=i placeholder="例如 12 18 24"><div id=o></div>`;
+ $("#i",c).oninput=e=>{const n=nums(e.target.value).filter(Number.isInteger);if(n.length<2||n.some(x=>x<=0)){$("#o",c).innerHTML='<p class=note>請輸入至少兩個正整數</p>';return}
+ const g=n.reduce(gcd),l=n.reduce((a,b)=>a/gcd(a,b)*b);$("#o",c).innerHTML=res([[zh,m=="gcd"?g:Number.isSafeInteger(l)?l:"數值過大"]])}}));
+const U={長度:{m:1,km:1000,cm:.01,mm:.001,in:.0254,ft:.3048,yd:.9144,mi:1609.344},重量:{kg:1,g:.001,mg:1e-6,lb:.45359237,oz:.028349523},面積:{"m²":1,"km²":1e6,"cm²":1e-4,ha:1e4,"ft²":.09290304,acre:4046.8564,坪:3.3057851},體積:{L:1,mL:.001,"m³":1000,gal:3.785411784,cup:.2365882365},速度:{"m/s":1,"km/h":1/3.6,mph:.44704,節:.514444},時間:{秒:1,分:60,小時:3600,日:86400,週:604800},資料:{B:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},溫度:{"°C":0,"°F":0,K:0}};
+const unitTool=cats=>c=>{
+ c.innerHTML=`<div class=row><select id=cat>${cats.map(k=>`<option value="${k}">${k}</option>`).join("")}</select></div><div class=row><input id=v type=number placeholder="數值" value=1><select id=f></select><span>→</span><select id=t></select></div><div class=res><div><span>結果</span><b id=r>—</b></div></div>`;
+ const fill=()=>{const k=Object.keys(U[$("#cat",c).value]);$("#f",c).innerHTML=$("#t",c).innerHTML=k.map(x=>`<option value="${x}">${x}</option>`).join("");$("#t",c).selectedIndex=Math.min(1,k.length-1);up()};
+ const up=()=>{const cat=$("#cat",c).value,x=$("#v",c).value,f=$("#f",c).value,t=$("#t",c).value;if(x===""||isNaN(x)){$("#r",c).textContent="—";return}let r;
+ if(cat=="溫度"){let k=f=="°C"?+x+273.15:f=="°F"?(x-32)*5/9+273.15:+x;r=t=="°C"?k-273.15:t=="°F"?(k-273.15)*9/5+32:k}else r=x*U[cat][f]/U[cat][t];$("#r",c).textContent=fmt(r)+" "+t};
+ $("#cat",c).onchange=fill;c.addEventListener("input",up);fill()};
+add("unit","calc","⇄","單位換算","Unit Converter","長度、重量、溫度、資料量等","選擇類別與單位。",unitTool(Object.keys(U)));
+add("area","calc","□","面積／體積計算","Area & Volume","矩形、圓、三角形、長方體、圓柱、球","選擇形狀並輸入尺寸。",c=>{
+ const F={矩形:[["長","寬"],(a,b)=>["面積",a*b]],圓形:[["半徑"],a=>["面積",Math.PI*a*a]],三角形:[["底","高"],(a,b)=>["面積",a*b/2]],長方體:[["長","寬","高"],(a,b,h)=>["體積",a*b*h]],圓柱:[["半徑","高"],(r,h)=>["體積",Math.PI*r*r*h]],球體:[["半徑"],r=>["體積",4/3*Math.PI*r**3]]};
+ c.innerHTML=`<div class=row><select id=s>${Object.keys(F).map(k=>`<option value="${k}">${k}</option>`).join("")}</select></div><div class=row id=f></div><div id=o></div>`;
+ const draw=()=>{$("#f",c).innerHTML=F[$("#s",c).value][0].map(n=>`<input type=number min=0 placeholder="${n}">`).join("");up()};
+ const up=()=>{const v=[...c.querySelectorAll("#f input")].map(x=>x.value===""?NaN:+x.value);$("#o",c).innerHTML=v.some(isNaN)||v.some(x=>x<0)?'<p class=note>請輸入非負數字</p>':res([F[$("#s",c).value][1](...v)].map(r=>[r[0],fmt(r[1])]))};
+ $("#s",c).onchange=draw;c.addEventListener("input",up);draw()});
+add("speed","calc","v","速度計算","Speed / Time","速度、距離、時間互算","留空要計算的那一欄，其餘兩欄填入。",c=>{
+ c.innerHTML=`<div class=row><input id=d type=number placeholder="距離 (km)"><input id=t type=number placeholder="時間 (小時)"><input id=v type=number placeholder="速度 (km/h)"></div><p class=help>三欄中恰好留空一欄。</p><div id=o class=note></div>`;
+ c.addEventListener("input",()=>{const a=["d","t","v"].map(k=>$("#"+k,c).value),e=a.filter(x=>x==="").length;if(e!=1){$("#o",c).textContent="";return}const[d,t,v]=a.map(Number);
+ $("#o",c).innerHTML=a[0]===""?"距離 = "+fmt(t*v)+" km":a[1]===""?(v==0?"速度不可為 0":"時間 = "+fmt(d/v)+" 小時（約 "+fmt(d/v*60)+" 分）"):(t==0?"時間不可為 0":"速度 = "+fmt(d/t)+" km/h")})});
+add("datediff","calc","Δd","日期差計算","Date Difference","兩日期相差天數，或加減天數","選擇兩個日期。",c=>{
+ const td=new Date().toISOString().slice(0,10);
+ c.innerHTML=`<div class=row><input id=a type=date value=${td}><input id=b type=date value=${td}></div><div id=o></div><p class=help>日期加減</p><div class=row><input id=c1 type=date value=${td}><input id=n type=number value=30><span>天</span></div><div id=o2></div>`;
+ const up=()=>{const a=$("#a",c).value,b=$("#b",c).value;if(a&&b){const D=Math.round((new Date(b)-new Date(a))/864e5);$("#o",c).innerHTML=res([["相差天數",Math.abs(D)],["相差週數",fmt(Math.abs(D)/7)],["方向",D>0?"B 在 A 之後":D<0?"B 在 A 之前":"同一天"]])}
+ const x=$("#c1",c).value,n=$("#n",c).value;if(x&&n!==""){const d=new Date(x+"T00:00:00");d.setDate(d.getDate()+ +n);$("#o2",c).innerHTML=res([["結果日期",d.toLocaleDateString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"})]])}};
+ c.addEventListener("input",up);up()});
+
+/* text */
+add("count","text","字","字數統計","Word Count","字數、字元、中英文統計","貼上文字即時統計。",c=>{
+ c.innerHTML=`<textarea id=i placeholder="貼上或輸入文字…"></textarea><div id=o></div>`;
+ const up=()=>{const s=$("#i",c).value,cjk=(s.match(/[\u3400-\u9fff\uf900-\ufaff]/g)||[]).length,en=(s.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)||[]).length;
+ $("#o",c).innerHTML=res([["總字元（含空白）",[...s].length],["不含空白",[...s.replace(/\s/g,"")].length],["中文字",cjk],["英文單字",en],["中英文合計",cjk+en],["行數",s?lines(s).length:0],["段落",s.split(/\n\s*\n/).filter(x=>x.trim()).length],["UTF-8 位元組",new TextEncoder().encode(s).length]])};
+ $("#i",c).oninput=up;up()});
+add("case","text","Aa","大小寫轉換","Case Converter","大寫、小寫、首字大寫","",tx([["大寫",s=>s.toUpperCase()],["小寫",s=>s.toLowerCase()],["單字首字大寫",s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase())],["句首大寫",s=>s.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase())]]));
+add("sort","text","↕","文字排序","Sort Lines","逐行排序","每行一項。",tx([["A→Z",s=>lines(s).sort((a,b)=>a.localeCompare(b,"zh-Hant")).join("\n")],["Z→A",s=>lines(s).sort((a,b)=>b.localeCompare(a,"zh-Hant")).join("\n")],["數字大小",s=>lines(s).sort((a,b)=>parseFloat(a)-parseFloat(b)).join("\n")],["隨機",s=>lines(s).map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("\n")]]));
+add("dedupe","text","≠","重複文字清除","Remove Duplicates","移除重複行","",tx([["清除重複行",s=>[...new Set(lines(s))].join("\n")],["清除重複並略過空行",s=>[...new Set(lines(s).filter(x=>x.trim()))].join("\n")]]));
+add("trim","text","␣","空白清除","Whitespace Cleaner","去除多餘空白與空行","",tx([["頭尾空白",s=>lines(s).map(x=>x.trim()).join("\n")],["多餘空白縮成一格",s=>s.replace(/[ \t\u3000]+/g," ")],["刪除空行",s=>lines(s).filter(x=>x.trim()).join("\n")],["刪除所有空白",s=>s.replace(/\s+/g,"")]]));
+add("reverse","text","⇋","文字反轉","Reverse Text","反轉字元或行序","",tx([["反轉字元",s=>[...s].reverse().join("")],["反轉行序",s=>lines(s).reverse().join("\n")]]));
+add("json","text","{}","JSON 格式化／檢查","JSON Formatter","格式化、壓縮、驗證 JSON","貼上 JSON。錯誤時會顯示位置訊息。",tx([["格式化",s=>JSON.stringify(JSON.parse(s),null,2)],["壓縮",s=>JSON.stringify(JSON.parse(s))],["檢查",s=>{const v=JSON.parse(s);return"✔ 有效的 JSON（類型："+(Array.isArray(v)?"陣列":v===null?"null":typeof v)+"）"}]]));
+add("b64","text","64","Base64 編碼／解碼","Base64","支援 UTF-8 中文","",tx([["編碼",s=>b64e(s)],["解碼",s=>b64d(s)]]));
+add("url","text","%","URL 編碼／解碼","URL Encode","encodeURIComponent","",tx([["編碼",s=>encodeURIComponent(s)],["解碼",s=>decodeURIComponent(s)],["完整網址編碼",s=>encodeURI(s)]]));
+add("diff","text","±","文字比較","Text Diff","逐行比對兩段文字","分別貼上兩段文字。",c=>{
+ c.innerHTML=`<textarea id=a placeholder="原文"></textarea><textarea id=b placeholder="新文" style="margin-top:8px"></textarea><div class=row><button id=go>比較</button></div><div id=o></div>`;
+ $("#go",c).onclick=()=>{const A=lines($("#a",c).value),B=lines($("#b",c).value),n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]==B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ let i=0,j=0,h="";while(i<n||j<m){if(i<n&&j<m&&A[i]==B[j]){h+=`<div>&nbsp; ${esc(A[i])}</div>`;i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){h+=`<div style="color:var(--ac)">+ ${esc(B[j++])}</div>`}else{h+=`<div style="color:var(--err)">− ${esc(A[i++])}</div>`}}
+ $("#o",c).innerHTML=`<div class=res style="font-family:monospace">${h}</div>`}});
+add("md","text","M↓","Markdown 預覽","Markdown Preview","基本語法即時預覽","支援標題、粗斜體、程式碼、清單、連結。",c=>{
+ c.innerHTML=`<textarea id=i placeholder="# 標題\n**粗體** *斜體* \`code\`\n- 清單"></textarea><div class=res id=o style="min-height:80px"></div>`;
+ const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target=_blank rel=noopener style="color:var(--ac)">$1</a>');
+ $("#i",c).oninput=e=>{let h="",ul=false;for(const l of lines(e.target.value)){let m;if(m=l.match(/^(#{1,6})\s+(.*)/)){if(ul){h+="</ul>";ul=false}h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`}else if(m=l.match(/^[-*]\s+(.*)/)){if(!ul){h+="<ul>";ul=true}h+=`<li>${inl(m[1])}</li>`}else{if(ul){h+="</ul>";ul=false}if(/^>\s?/.test(l))h+=`<blockquote>${inl(l.replace(/^>\s?/,""))}</blockquote>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}}$("#o",c).innerHTML=h+(ul?"</ul>":"")}});
+
+/* image */
+const imgTool=mode=>c=>{
+ c.innerHTML=`<input type=file id=f accept="image/*"><div id=ctl class=row></div><div id=o></div><canvas id=cv hidden></canvas>`;
+ let img=null,cv=$("#cv",c),cx=cv.getContext("2d",{willReadFrequently:true}),name="image",fileObj;
+ const ctl=$("#ctl",c),o=$("#o",c);
+ const draw=el=>{cv.width=el.naturalWidth||el.width;cv.height=el.naturalHeight||el.height;cx.drawImage(el,0,0)};
+ const xf=fn=>{const t=document.createElement("canvas");fn(t);cv.width=t.width;cv.height=t.height;cx.drawImage(t,0,0)};
+ const ui=()=>{
+  if(mode=="info")o.innerHTML=res([["檔名",fileObj.name],["MIME 類型",fileObj.type||"未知"],["檔案大小",(fileObj.size/1024).toFixed(1)+" KB"],["尺寸",cv.width+" × "+cv.height+" px"],["比例",(cv.width/cv.height).toFixed(3)],["約略像素",(cv.width*cv.height/1e6).toFixed(2)+" MP"]]);
+  if(mode=="conv"){ctl.innerHTML=`<select id=fm><option value=image/png>PNG</option><option value=image/jpeg>JPEG</option><option value=image/webp>WebP</option></select><label>品質 <input id=qa type=range min=10 max=100 value=80 style="width:110px"></label><label>縮放 <input id=sc type=number value=100 min=5 max=400 style="width:70px">%</label><button id=ex>轉換並下載</button>`;
+   o.innerHTML=`<p class=note id=nt>原檔 ${(fileObj.size/1024).toFixed(1)} KB。PNG 不使用品質參數；WebP 需瀏覽器支援。</p>`;
+   $("#ex",c).onclick=()=>{const s=+$("#sc",c).value/100;if(!(s>0)){toast("縮放比例無效");return}const t=document.createElement("canvas");t.width=Math.max(1,cv.width*s|0);t.height=Math.max(1,cv.height*s|0);const x=t.getContext("2d");const ty=$("#fm",c).value;if(ty=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,t.width,t.height)}x.drawImage(cv,0,0,t.width,t.height);
+    t.toBlob(b=>{if(!b||b.type!=ty){toast("此瀏覽器不支援該格式");return}$("#nt",c).textContent=`輸出 ${(b.size/1024).toFixed(1)} KB（${t.width}×${t.height}）`;dl(name+"."+ty.split("/")[1].replace("jpeg","jpg"),b)},ty,+$("#qa",c).value/100)}}
+  if(mode=="edit"){ctl.innerHTML=`<button class=g data-a=r>⟳ 右轉90°</button><button class=g data-a=l>⟲ 左轉90°</button><button class=g data-a=h>水平翻轉</button><button class=g data-a=v>垂直翻轉</button><button class=g data-a=g>灰階</button><button class=g data-a=z>還原</button><button id=ex>下載 PNG</button>`;
+   cv.hidden=false;
+   ctl.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=="z"){draw(img);return}
+    if(a=="r"||a=="l")xf(t=>{t.width=cv.height;t.height=cv.width;const x=t.getContext("2d");x.translate(t.width/2,t.height/2);x.rotate((a=="r"?1:-1)*Math.PI/2);x.drawImage(cv,-cv.width/2,-cv.height/2)});
+    if(a=="h"||a=="v")xf(t=>{t.width=cv.width;t.height=cv.height;const x=t.getContext("2d");a=="h"?(x.translate(t.width,0),x.scale(-1,1)):(x.translate(0,t.height),x.scale(1,-1));x.drawImage(cv,0,0)});
+    if(a=="g"){const d=cx.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=.299*p[i]+.587*p[i+1]+.114*p[i+2];cx.putImageData(d,0,0)}};
+   $("#ex",c).onclick=()=>cv.toBlob(b=>dl(name+"-edit.png",b))}
+  if(mode=="wm"){cv.hidden=false;ctl.innerHTML=`<input id=wt value="Qene" placeholder="Watermark / 水印文字"><label>Size<input id=ws type=range min=2 max=30 value=8></label><label>Opacity<input id=wo type=range min=5 max=100 value=40></label><input id=wc type=color value="#ffffff"><select id=wp><option value=t>平鋪</option><option value=c>置中</option><option value=r>右下角</option></select><button id=ex>下載 PNG</button>`;
+   const ap=()=>{draw(img);const w=cv.width,h=cv.height,fs=Math.max(8,w*$("#ws",c).value/100),tx=$("#wt",c).value;if(!tx)return;cx.save();cx.globalAlpha=$("#wo",c).value/100;cx.fillStyle=$("#wc",c).value;cx.font=`700 ${fs}px sans-serif`;cx.textBaseline="middle";const p=$("#wp",c).value;
+    if(p=="t"){cx.rotate(-Math.PI/6);const tw=cx.measureText(tx).width+fs*2,dg=Math.hypot(w,h);let r=0;for(let y=-dg;y<dg;y+=fs*3,r++)for(let x=-dg;x<dg;x+=tw)cx.fillText(tx,x+(r%2?tw/2:0),y)}else{cx.textAlign=p=="c"?"center":"right";cx.fillText(tx,p=="c"?w/2:w-fs*.5,p=="c"?h/2:h-fs)}cx.restore()};
+   ctl.addEventListener("input",ap);ap();$("#ex",c).onclick=()=>cv.toBlob(b=>dl(name+"-watermark.png",b))}
+  if(mode=="crop"||mode=="mosaic"){cv.hidden=false;const mz=mode=="mosaic";
+   ctl.innerHTML=`<label>X %<input id=kx type=number value=10 min=0 max=100></label><label>Y %<input id=ky type=number value=10 min=0 max=100></label><label>W %<input id=kw type=number value=50 min=1 max=100></label><label>H %<input id=kh type=number value=50 min=1 max=100></label>`+(mz?`<select id=ke><option value=p>馬賽克</option><option value=f>純色遮蓋</option></select><input id=kc type=color value="#000000"><button id=ap>套用</button><button class=g id=rs>還原</button>`:`<select id=ka><option value=0>自由比例</option><option value=1>1:1</option><option value=1.3333>4:3</option><option value=1.7778>16:9</option><option value=.75>3:4</option></select><button id=ap>套用裁切</button><button class=g id=rs>還原</button>`)+`<button id=ex>下載 PNG</button>`;
+   const snap=document.createElement("canvas"),sn=()=>{snap.width=cv.width;snap.height=cv.height;snap.getContext("2d").drawImage(cv,0,0)};sn();
+   const rc=()=>{const g=id=>Math.min(100,Math.max(0,+$("#"+id,c).value||0));let x=g("kx"),y=g("ky"),w=Math.min(g("kw"),100-x),h=Math.min(g("kh"),100-y);return[x*cv.width/100|0,y*cv.height/100|0,Math.max(1,w*cv.width/100|0),Math.max(1,h*cv.height/100|0)]};
+   const ov=()=>{cv.width=snap.width;cv.height=snap.height;cx.drawImage(snap,0,0);const[x,y,w,h]=rc();cx.save();if(mz){cx.strokeStyle="#ff3b30";cx.lineWidth=Math.max(2,cv.width/300);cx.setLineDash([8,6]);cx.strokeRect(x,y,w,h)}else{cx.fillStyle="rgba(0,0,0,.55)";cx.beginPath();cx.rect(0,0,cv.width,cv.height);cx.rect(x,y,w,h);cx.fill("evenodd")}cx.restore()};
+   const clean=()=>{cv.width=snap.width;cv.height=snap.height;cx.drawImage(snap,0,0)};
+   c.addEventListener("input",e=>{if(e.target.id=="ka"&&+e.target.value){const r=+e.target.value,W=+$("#kw",c).value,hh=Math.min(100,W*cv.width/r/cv.height);$("#kh",c).value=Math.round(hh)}ov()});
+   $("#ap",c).onclick=()=>{const[x,y,w,h]=rc();clean();
+    if(!mz){const t=document.createElement("canvas");t.width=w;t.height=h;t.getContext("2d").drawImage(snap,x,y,w,h,0,0,w,h);cv.width=w;cv.height=h;cx.drawImage(t,0,0)}
+    else if($("#ke",c).value=="f"){cx.fillStyle=$("#kc",c).value;cx.fillRect(x,y,w,h)}
+    else{const k=Math.max(4,Math.round(Math.min(w,h)/8)),t=document.createElement("canvas");t.width=Math.max(1,w/k|0);t.height=Math.max(1,h/k|0);t.getContext("2d").drawImage(snap,x,y,w,h,0,0,t.width,t.height);cx.imageSmoothingEnabled=false;cx.drawImage(t,0,0,t.width,t.height,x,y,w,h);cx.imageSmoothingEnabled=true}
+    sn();ov()};
+   $("#rs",c).onclick=()=>{draw(img);sn();ov()};$("#ex",c).onclick=()=>{clean();cv.toBlob(b=>{dl(name+(mz?"-mosaic":"-crop")+".png",b);ov()})};ov()}
+  if(mode=="pick"){cv.hidden=false;o.innerHTML=`<p class=note>點擊圖片取得顏色</p><div id=pk></div>`;
+   cv.style.cursor="crosshair";cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width|0,y=(e.clientY-r.top)*cv.height/r.height|0,[R,G,B]=cx.getImageData(x,y,1,1).data,hex="#"+[R,G,B].map(v=>v.toString(16).padStart(2,"0")).join("");
+    $("#pk",c).innerHTML=`<div class=sw style="background:${hex}"></div>`+res([["HEX",hex],["RGB",`rgb(${R}, ${G}, ${B})`],["座標",x+", "+y]]);copy(hex)}}
+ };
+ $("#f",c).onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){o.innerHTML='<p class="note err">這不是圖片檔</p>';return}
+  fileObj=f;name=f.name.replace(/\.[^.]+$/,"");const u=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{img=im;draw(im);URL.revokeObjectURL(u);ui()};im.onerror=()=>{o.innerHTML='<p class="note err">無法讀取此圖片</p>'};im.src=u}};
+add("imginfo","img","📐","圖片尺寸／格式資訊","Image Info","尺寸、格式、大小","選擇圖片，資料只在本機處理。",imgTool("info"));
+add("imgconv","img","⇄","圖片轉檔／壓縮","Convert & Compress","PNG / JPEG / WebP、品質與縮放","",imgTool("conv"));
+add("imgedit","img","⟳","旋轉／翻轉／灰階","Rotate · Flip · Gray","圖片簡易編輯與預覽","",imgTool("edit"));
+add("imgpick","img","◉","顏色取樣","Color Picker","點圖取得 HEX / RGB","",imgTool("pick"));
+
+add("imgwm","img","W","圖片加水印","Add Watermark","文字水印：平鋪、置中、右下角","選圖後調整文字、大小、透明度、位置，再下載。全部在本機處理。",imgTool("wm"));
+add("imgcrop","img","⌗","圖片裁切","Crop","以百分比或固定比例裁切","輸入位置與大小（百分比），預覽暗區以外會被保留。可選常用比例。",imgTool("crop"));
+add("imgmosaic","img","▦","區域馬賽克／遮蓋","Mosaic / Cover","遮蓋水印、車牌、個資區域","注意：離線網頁無法智慧「還原」被水印蓋住的內容，這裡只能用馬賽克或純色遮蓋指定區域。",imgTool("mosaic"));
+/* file */
+add("fileinfo","file","ℹ","檔案資訊＋SHA-256","File Info & Hash","大小、類型、修改時間、SHA-256","檔案不會上傳，全部在本機計算。大型檔案可能較慢。",c=>{
+ c.innerHTML=`<input type=file id=f><div id=o></div>`;
+ $("#f",c).onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=[["檔名",f.name],["類型",f.type||"未知"],["大小",f.size+" B（"+(f.size/1024).toFixed(2)+" KB / "+(f.size/1048576).toFixed(3)+" MB）"],["最後修改",new Date(f.lastModified).toLocaleString()],["SHA-256","計算中…"]];
+  $("#o",c).innerHTML=res(rows);
+  try{if(!(crypto&&crypto.subtle))throw 0;const h=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());rows[4][1]=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(_){rows[4][1]="此瀏覽器環境不支援 SHA-256（需要 crypto.subtle）"}
+  $("#o",c).innerHTML=res(rows)+`<button class=g id=cp>複製雜湊</button>`;$("#cp",c).onclick=()=>copy(rows[4][1])}});
+add("filetext","file","txt","文字／CSV／JSON 檔檢視","Text / CSV / JSON Viewer","開啟本機文字檔並可另存","",c=>{
+ c.innerHTML=`<input type=file id=f accept=".txt,.csv,.json,.md,.log,.html,.css,.js,text/*"><div class=row><button class=g id=sv>另存為文字檔</button></div><div id=o></div><textarea id=t placeholder="內容"></textarea>`;
+ $("#f",c).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const s=r.result;$("#t",c).value=s;const ext=f.name.split(".").pop().toLowerCase();$("#o",c).innerHTML="";
+  if(ext=="csv"){const rows=lines(s).filter(x=>x.trim()).slice(0,200).map(l=>l.split(","));$("#o",c).innerHTML=`<div style="overflow:auto;max-height:300px"><table>${rows.map(r=>"<tr>"+r.map(x=>`<td>${esc(x)}</td>`).join("")+"</tr>").join("")}</table></div><p class=note>預覽前 200 列（簡易逗號分隔）。</p>`}
+  if(ext=="json"){try{$("#t",c).value=JSON.stringify(JSON.parse(s),null,2);$("#o",c).innerHTML='<p class=note>✔ 有效的 JSON，已格式化</p>'}catch(er){$("#o",c).innerHTML=`<p class="note err">JSON 錯誤：${esc(er.message)}</p>`}}};r.onerror=()=>toast("讀取失敗");r.readAsText(f)};
+ $("#sv",c).onclick=()=>{const v=$("#t",c).value;if(!v){toast("沒有內容");return}dl("qene.txt",new Blob([v],{type:"text/plain;charset=utf-8"}))}});
+
+/* time */
+const beep=()=>{try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},400)}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+add("stopwatch","time","⏱","秒錶","Stopwatch","毫秒計時與分圈","",c=>{
+ c.innerHTML=`<div class=big id=d>00:00.00</div><div class=row style="justify-content:center"><button id=s>開始</button><button class=g id=l>分圈</button><button class=g id=r>重設</button></div><div class=res id=lp hidden></div>`;
+ let t0=0,acc=0,run=0,iv,laps=[];const now=()=>acc+(run?performance.now()-t0:0);const f=ms=>`${pad(ms/6e4|0)}:${pad(ms/1e3%60|0)}.${pad(ms/10%100|0)}`;
+ const up=()=>$("#d",c).textContent=f(now());
+ $("#s",c).onclick=()=>{if(run){acc=now();run=0;clearInterval(iv);$("#s",c).textContent="繼續"}else{t0=performance.now();run=1;iv=setInterval(up,30);$("#s",c).textContent="暫停"}};
+ $("#l",c).onclick=()=>{if(!now())return;laps.push(now());$("#lp",c).hidden=0;$("#lp",c).innerHTML=laps.map((x,i)=>`<div><span>第 ${i+1} 圈</span><b>${f(x)}</b></div>`).join("")};
+ $("#r",c).onclick=()=>{clearInterval(iv);run=0;acc=0;laps=[];$("#lp",c).hidden=1;$("#s",c).textContent="開始";up()};later(()=>clearInterval(iv))});
+const countTool=pomo=>c=>{
+ c.innerHTML=`<div class=big id=d>00:00</div><div class=row ${pomo?"hidden":""}><input id=m type=number min=0 value=5 placeholder="分"><input id=s type=number min=0 value=0 placeholder="秒"></div><div class=row style="justify-content:center"><button id=go>開始</button><button class=g id=rs>重設</button></div><p class=note id=nt></p>`;
+ let end=0,left=0,iv,mode=0;const g=k=>Math.max(0,+$("#"+k,c).value||0);
+ const show=s=>$("#d",c).textContent=pad(s/60|0)+":"+pad(s%60);
+ const start=s=>{left=s;end=Date.now()+s*1000;clearInterval(iv);iv=setInterval(tick,200);$("#go",c).textContent="暫停";tick()};
+ const tick=()=>{const r=Math.ceil((end-Date.now())/1000);if(r<=0){clearInterval(iv);iv=0;show(0);beep();toast("時間到！");$("#go",c).textContent="開始";if(pomo){mode=!mode;$("#nt",c).textContent=mode?"休息 5 分鐘":"專注 25 分鐘";left=(mode?5:25)*60;show(left)}else left=0;return}left=r;show(r)};
+ $("#go",c).onclick=()=>{if(iv){clearInterval(iv);iv=0;$("#go",c).textContent="繼續";return}
+  if(left>0)start(left);else{const s=pomo?25*60:g("m")*60+g("s");if(s<=0){toast("請設定時間");return}start(s)}};
+ $("#rs",c).onclick=()=>{clearInterval(iv);iv=0;left=0;mode=0;$("#go",c).textContent="開始";$("#nt",c).textContent=pomo?"專注 25 分鐘":"";pomo?show(1500):show(g("m")*60+g("s"))};
+ if(pomo){$("#nt",c).textContent="專注 25 分鐘，結束後休息 5 分鐘";show(1500)}else{show(300);c.addEventListener("input",()=>{if(!iv&&!left)show(g("m")*60+g("s"))})}
+ later(()=>clearInterval(iv))};
+add("countdown","time","⌛","倒數計時器","Countdown","結束時響鈴","",countTool(0));
+add("pomo","time","🍅","番茄鐘","Pomodoro","25 分專注＋5 分休息","",countTool(1));
+add("worldclock","time","🌐","世界時鐘","World Clock","使用本機時區資料","時區資料來自瀏覽器內建，不需網路。",c=>{
+ const Z=["Asia/Taipei","Asia/Tokyo","Asia/Seoul","Asia/Singapore","Asia/Dubai","Europe/London","Europe/Paris","America/New_York","America/Chicago","America/Los_Angeles","Australia/Sydney","Pacific/Auckland"];
+ c.innerHTML=`<div class=res id=o></div>`;const up=()=>{const n=new Date();$("#o",c).innerHTML=Z.map(z=>{try{return`<div><span>${z}</span><b>${n.toLocaleString("zh-TW",{timeZone:z,hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</b></div>`}catch(e){return""}}).join("")};up();const iv=setInterval(up,1000);later(()=>clearInterval(iv))});
+add("leap","time","366","閏年檢查","Leap Year","","輸入西元年份。",c=>{c.innerHTML=`<input id=y type=number value=${new Date().getFullYear()}><div id=o></div>`;
+ const up=()=>{const y=+$("#y",c).value;$("#o",c).innerHTML=Number.isInteger(y)&&y>0?res([[y+" 年",(y%4==0&&y%100!=0)||y%400==0?"是閏年（366 天）":"不是閏年（365 天）"]]):'<p class="note err">請輸入有效年份</p>'};c.addEventListener("input",up);up()});
+
+/* daily */
+add("rand","daily","#","隨機數字","Random Number","指定範圍與數量","",c=>{
+ c.innerHTML=`<div class=row><input id=a type=number value=1><input id=b type=number value=100><input id=n type=number value=1 min=1 max=1000></div><p class=help>最小值、最大值、數量</p><div class=row><label><input type=checkbox id=u style="width:auto"> 不重複</label><button id=go>產生</button></div><textarea id=o readonly></textarea>`;
+ $("#go",c).onclick=()=>{const a=Math.ceil(+$("#a",c).value),b=Math.floor(+$("#b",c).value),n=+$("#n",c).value;if(!(a<=b)||!(n>=1)){toast("範圍或數量無效");return}if($("#u",c).checked&&n>b-a+1){toast("不重複時數量不能超過範圍");return}
+  const r=[],seen=new Set(),rnd=()=>{const x=new Uint32Array(1);crypto.getRandomValues(x);return a+x[0]%(b-a+1)};while(r.length<n){const v=rnd();if($("#u",c).checked&&seen.has(v))continue;seen.add(v);r.push(v)}$("#o",c).value=r.join(", ")}});
+add("draw","daily","🎯","隨機抽籤","Random Picker","從名單中抽出","每行一個選項。",c=>{
+ c.innerHTML=`<textarea id=i placeholder="小明\n小華\n小美"></textarea><div class=row><input id=n type=number value=1 min=1 style="max-width:90px"><button id=go>抽！</button></div><div class=big id=o style="font-size:28px">—</div>`;
+ $("#go",c).onclick=()=>{const l=lines($("#i",c).value).map(x=>x.trim()).filter(Boolean),n=+$("#n",c).value;if(!l.length){toast("請先輸入名單");return}if(!(n>=1)||n>l.length){toast("抽取數量無效");return}
+  for(let i=l.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[l[i],l[j]]=[l[j],l[i]]}$("#o",c).textContent=l.slice(0,n).join("、")}});
+add("dice","daily","⚄","擲骰子","Dice","1–10 顆六面骰","",c=>{c.innerHTML=`<div class=row><input id=n type=number value=2 min=1 max=10><select id=s><option>6</option><option>4</option><option>8</option><option>10</option><option>12</option><option>20</option></select><button id=go>擲</button></div><div class=big id=o>—</div><p class=note id=t></p>`;
+ $("#go",c).onclick=()=>{const n=Math.min(10,Math.max(1,+$("#n",c).value|0)),s=+$("#s",c).value,r=Array.from({length:n},()=>1+crypto.getRandomValues(new Uint32Array(1))[0]%s);$("#o",c).textContent=r.join(" · ");$("#t",c).textContent="總和 "+r.reduce((a,b)=>a+b,0)}});
+add("coin","daily","◎","硬幣模擬","Coin Flip","","",c=>{c.innerHTML=`<div class=big id=o>—</div><div class=row style="justify-content:center"><button id=go>擲硬幣</button></div><p class=note id=t></p>`;let h=0,t=0;
+ $("#go",c).onclick=()=>{const x=crypto.getRandomValues(new Uint8Array(1))[0]&1;x?h++:t++;$("#o",c).textContent=x?"正面":"反面";$("#t",c).textContent=`累計：正 ${h}／反 ${t}`}});
+add("pass","daily","🔑","隨機密碼產生器","Password","使用瀏覽器安全亂數","密碼只在本機產生，不會儲存或上傳。",c=>{
+ c.innerHTML=`<div class=row><input id=n type=number value=16 min=4 max=128><label><input type=checkbox id=u checked style="width:auto">大寫</label><label><input type=checkbox id=l checked style="width:auto">小寫</label><label><input type=checkbox id=d checked style="width:auto">數字</label><label><input type=checkbox id=s checked style="width:auto">符號</label></div><div class=row><button id=go>產生</button><button class=g id=cp>複製</button></div><input id=o readonly>`;
+ $("#go",c).onclick=()=>{let set="";if($("#u",c).checked)set+="ABCDEFGHJKLMNPQRSTUVWXYZ";if($("#l",c).checked)set+="abcdefghijkmnopqrstuvwxyz";if($("#d",c).checked)set+="23456789";if($("#s",c).checked)set+="!@#$%^&*-_=+?";const n=+$("#n",c).value;if(!set||!(n>=4&&n<=128)){toast("請選擇字元類型，長度 4–128");return}
+  const x=crypto.getRandomValues(new Uint32Array(n));$("#o",c).value=[...x].map(v=>set[v%set.length]).join("")};$("#cp",c).onclick=()=>$("#o",c).value?copy($("#o",c).value):toast("請先產生")});
+add("todo","daily","☑","待辦清單","To-do","自動儲存在本機","",c=>{
+ c.innerHTML=`<div class=row><input id=i placeholder="新增待辦…"><button id=add>新增</button></div><div id=l></div><div class=row><button class=g id=cd>清除已完成</button></div>`;let L=ld("todo",[]);
+ const r=()=>{$("#l",c).innerHTML=L.length?L.map((t,i)=>`<div class="todo ${t.d?"done":""}"><input type=checkbox data-i=${i} ${t.d?"checked":""}><span>${esc(t.t)}</span><button class=g data-x=${i}>✕</button></div>`).join(""):'<div class=empty>目前沒有待辦事項</div>';sv("todo",L)};
+ const a=()=>{const v=$("#i",c).value.trim();if(!v)return;L.push({t:v,d:0});$("#i",c).value="";r()};$("#add",c).onclick=a;$("#i",c).onkeydown=e=>e.key=="Enter"&&a();
+ $("#l",c).onclick=e=>{const t=e.target;if(t.dataset.i!=null)L[t.dataset.i].d=t.checked?1:0;else if(t.dataset.x!=null)L.splice(t.dataset.x,1);else return;r()};$("#cd",c).onclick=()=>{L=L.filter(x=>!x.d);r()};r()});
+const noteTool=(key,ph)=>c=>{c.innerHTML=`<textarea id=i style="min-height:320px" placeholder="${ph}"></textarea><div class=row><button class=g id=cp>複製</button><button class=g id=dl>下載 .txt</button><button class=g id=cl>清空</button><span class=note id=s>已自動儲存</span></div>`;
+ $("#i",c).value=ld(key,"");$("#i",c).oninput=e=>{sv(key,e.target.value);$("#s",c).textContent="已自動儲存"};
+ $("#cp",c).onclick=()=>$("#i",c).value?copy($("#i",c).value):toast("沒有內容");$("#dl",c).onclick=()=>{const v=$("#i",c).value;if(!v){toast("沒有內容");return}dl(key+".txt",new Blob([v],{type:"text/plain;charset=utf-8"}))};
+ $("#cl",c).onclick=()=>{if($("#i",c).value&&!confirm("確定清空？"))return;$("#i",c).value="";sv(key,"")}};
+add("memo","daily","✎","備忘錄／簡易記事本","Memo / Notepad","自動儲存、可下載","",noteTool("memo","寫點什麼…"));
+add("shop","daily","🛒","購物清單","Shopping List","自動儲存在本機","",c=>{
+ c.innerHTML=`<div class=row><input id=i placeholder="新增品項…"><button id=add>新增</button></div><div id=l></div>`;let L=ld("shop",[]);
+ const r=()=>{$("#l",c).innerHTML=L.length?L.map((t,i)=>`<div class="todo ${t.d?"done":""}"><input type=checkbox data-i=${i} ${t.d?"checked":""}><span>${esc(t.t)}</span><button class=g data-x=${i}>✕</button></div>`).join(""):'<div class=empty>清單是空的</div>';sv("shop",L)};
+ const a=()=>{const v=$("#i",c).value.trim();if(!v)return;L.push({t:v,d:0});$("#i",c).value="";r()};$("#add",c).onclick=a;$("#i",c).onkeydown=e=>e.key=="Enter"&&a();
+ $("#l",c).onclick=e=>{const t=e.target;if(t.dataset.i!=null)L[t.dataset.i].d=t.checked?1:0;else if(t.dataset.x!=null)L.splice(t.dataset.x,1);else return;r()};r()});
+
+/* dev */
+add("color","dev","#","顏色轉換","Color Converter","HEX / RGB / HSL","輸入 #3fd4c4、rgb(63,212,196) 或 hsl(174,64%,54%)。",c=>{
+ c.innerHTML=`<input id=i value="#3fd4c4"><div class=sw id=sw style="margin-top:10px"></div><div id=o></div>`;
+ const h2=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0,l=(M+m)/2,s=d?d/(1-Math.abs(2*l-1)):0;if(d)h=M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4;return[Math.round(h*60),Math.round(s*100),Math.round(l*100)]};
+ const hs=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[0,8,4].map(n=>Math.round(f(n)*255))};
+ const up=()=>{const v=$("#i",c).value.trim();let rgb,m;
+  if(m=v.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i)){let x=m[1];if(x.length==3)x=x.replace(/./g,"$&$&");rgb=[0,2,4].map(i=>parseInt(x.substr(i,2),16))}
+  else if(m=v.match(/^rgb\(?\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)\s*\)?$/i)){rgb=m.slice(1).map(Number);if(rgb.some(x=>x>255))rgb=null}
+  else if(m=v.match(/^hsl\(?\s*(\d+)[,\s]+(\d+)%?[,\s]+(\d+)%?\s*\)?$/i)){rgb=hs(+m[1],Math.min(100,+m[2]),Math.min(100,+m[3]))}
+  if(!rgb){$("#o",c).innerHTML='<p class="note err">格式無法辨識</p>';return}const hex="#"+rgb.map(x=>x.toString(16).padStart(2,"0")).join(""),hl=h2(...rgb);$("#sw",c).style.background=hex;
+  $("#o",c).innerHTML=res([["HEX",hex],["RGB",`rgb(${rgb.join(", ")})`],["HSL",`hsl(${hl[0]}, ${hl[1]}%, ${hl[2]}%)`]])};$("#i",c).oninput=up;up()});
+add("uuid","dev","ID","UUID 產生器","UUID v4","一次最多 50 筆","",c=>{c.innerHTML=`<div class=row><input id=n type=number value=5 min=1 max=50><button id=go>產生</button><button class=g id=cp>複製全部</button></div><textarea id=o readonly></textarea>`;
+ const u=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+ $("#go",c).onclick=()=>{const n=Math.min(50,Math.max(1,+$("#n",c).value|0));$("#o",c).value=Array.from({length:n},u).join("\n")};$("#cp",c).onclick=()=>$("#o",c).value?copy($("#o",c).value):toast("請先產生");$("#go",c).click()});
+add("regex","dev",".*","正規表示式測試","Regex Tester","即時顯示符合結果","",c=>{
+ c.innerHTML=`<div class=row><input id=p placeholder="樣式，如 \\d+"><input id=f value=g style="max-width:70px" placeholder="旗標"></div><textarea id=t placeholder="測試文字"></textarea><div id=o></div>`;
+ const up=()=>{const p=$("#p",c).value,t=$("#t",c).value;if(!p){$("#o",c).innerHTML="";return}try{const f=$("#f",c).value.includes("g")?$("#f",c).value:$("#f",c).value+"g",re=new RegExp(p,f),m=[...t.matchAll(re)].filter(x=>x[0]!=="").slice(0,200);
+  $("#o",c).innerHTML=m.length?`<p class=note>共 ${m.length} 筆符合</p>`+res(m.map((x,i)=>["#"+(i+1)+" @"+x.index,x[0]])):'<p class=note>沒有符合</p>'}catch(e){$("#o",c).innerHTML=`<p class="note err">${esc(e.message)}</p>`}};c.addEventListener("input",up)});
+add("ts","dev","⏲","時間戳轉換","Timestamp","Unix 秒／毫秒 ↔ 日期","",c=>{
+ c.innerHTML=`<div class=row><input id=a placeholder="Unix 時間戳（秒或毫秒）"><button class=g id=nw>現在</button></div><div id=o></div><p class=help>日期轉時間戳</p><input id=d type=datetime-local step=1><div id=o2></div>`;
+ const up=()=>{const v=$("#a",c).value.trim();if(v&&!isNaN(v)){let n=+v;if(Math.abs(n)<1e11)n*=1000;const d=new Date(n);$("#o",c).innerHTML=isNaN(d)?'<p class="note err">無效</p>':res([["本地時間",d.toLocaleString("zh-TW",{hour12:false})],["UTC",d.toUTCString()],["ISO",d.toISOString()]])}else $("#o",c).innerHTML=v?'<p class="note err">請輸入數字</p>':"";
+  const x=$("#d",c).value;if(x){const d=new Date(x);$("#o2",c).innerHTML=res([["秒",Math.floor(d/1000)],["毫秒",+d]])}};
+ $("#nw",c).onclick=()=>{$("#a",c).value=Math.floor(Date.now()/1000);up()};c.addEventListener("input",up)});
+add("html","dev","</>","HTML／CSS／JS 即時預覽","HTML Playground","三欄編輯並在沙盒中預覽","預覽於獨立沙盒 iframe 執行，不能存取本頁資料。",c=>{
+ c.innerHTML=`<textarea id=h placeholder="HTML" style="min-height:90px">&lt;h1&gt;Hello 青魚&lt;/h1&gt;</textarea><textarea id=s placeholder="CSS" style="min-height:70px;margin-top:6px">h1{color:#0b8f84}</textarea><textarea id=j placeholder="JavaScript" style="min-height:70px;margin-top:6px"></textarea><div class=row><button id=go>執行預覽</button><button class=g id=dl>下載 .html</button></div><iframe id=fr sandbox="allow-scripts"></iframe>`;
+ $("#h",c).value="<h1>Hello 青魚</h1>";
+ const doc=()=>`<!DOCTYPE html><meta charset=utf-8><style>
+:root{--bg:#080d0e;--bg2:#101819;--bg3:#172325;--line:#1f2f2f;--tx:#e8f2f0;--mu:#8aa09d;--ac:#52e3d1;--err:#ff7b6b;--rail:0px;--sb:env(safe-area-inset-bottom,0px)}
+:root[data-t=light]{--bg:#eef5f3;--bg2:#fff;--bg3:#e3eeeb;--line:#d2e1de;--tx:#10201f;--mu:#566d6a;--ac:#0a8c80;--err:#c9382a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background-image:radial-gradient(800px 360px at 50% -120px,color-mix(in srgb,var(--ac) 16%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;background-attachment:fixed;overflow-x:hidden}
+header{position:fixed;top:0;left:var(--rail);right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:18px;letter-spacing:.04em;display:flex;gap:6px;white-space:nowrap}.logo b{color:var(--ac)}
+#q{flex:1;min-width:0;border-radius:999px;padding-left:40px;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2352e3d1' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center/16px}
+input,textarea,select,button{font:inherit;color:inherit;max-width:100%}
+input,textarea,select{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px;min-width:0}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input[type=checkbox]{width:20px;min-height:0;height:20px;accent-color:var(--ac)}input[type=range]{padding:0}
+input[type=color]{width:56px;flex:none;padding:3px}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;display:block}
+button{background:var(--ac);color:#04201d;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}
+button.g{background:color-mix(in srgb,var(--bg2) 70%,transparent);color:var(--tx);border:1px solid var(--line);font-weight:600}
+button:active{transform:scale(.97)}
+main{margin:0 0 0 var(--rail);padding:calc(76px + env(safe-area-inset-top)) max(14px,calc((100vw - var(--rail) - 1180px)/2)) calc(100px + var(--sb))}
+h2{font-size:14px;font-weight:700;margin:28px 0 12px;display:flex;align-items:center;gap:10px;color:var(--mu)}
+h2::after{content:"";flex:1;height:1px;background:var(--line);order:3}h2 small{font-weight:500;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.card{background:linear-gradient(160deg,var(--bg2),var(--bg3) 150%);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;color:var(--tx);font-weight:400;position:relative;min-height:112px;width:100%;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ac);transform:translateY(-2px)}
+.ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font:700 15px ui-monospace,monospace;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+.card b{display:block;font-size:15px;line-height:1.3}.card .d{display:block;color:var(--mu);font-size:12.5px;line-height:1.4;margin-top:3px}
+.grid.list{grid-template-columns:1fr}.grid.list .card{flex-direction:row;align-items:center;min-height:0}
+.star{position:absolute;right:10px;top:8px;color:var(--ac);font-size:14px;font-style:normal}
+nav{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(440px,calc(100% - 24px));display:flex;gap:4px;padding:4px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:18px;padding:7px 0;font-size:12px;font-weight:600;min-height:52px}
+nav button.on{background:var(--bg3);color:var(--ac)}nav i{display:block;font-style:normal;font-size:19px;line-height:1.2}
+#tool{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;overscroll-behavior:contain}
+#tool.open{display:block}
+.th{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.th h1{font-size:17px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb{max-width:820px;margin:auto;padding:18px max(14px,env(safe-area-inset-left)) calc(80px + var(--sb))}
+.help{color:var(--mu);font-size:13.5px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row>input,.row>select{flex:1 1 100px;width:auto}.row label{display:flex;gap:6px;align-items:center}
+.note{color:var(--mu);font-size:14px;min-height:20px}.err{color:var(--err)}
+.res{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
+.res div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);word-break:break-all}.res div:last-child{border:0}.res span{color:var(--mu)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{padding:0;min-height:58px;font-size:20px;background:var(--bg2);color:var(--tx);border:1px solid var(--line)}
+.keys .op{color:var(--ac)}.keys .eq{background:var(--ac);color:#04201d}
+.disp{font:700 clamp(24px,7vw,36px) ui-monospace,monospace;text-align:right;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;min-height:72px;word-break:break-all}
+.big{font:700 clamp(32px,10vw,52px) ui-monospace,monospace;text-align:center;margin:22px 0}
+canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+iframe{width:100%;height:280px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.todo{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.todo.done span{text-decoration:line-through;color:var(--mu)}.todo span{flex:1;min-width:0;word-break:break-all}
+.sw{height:56px;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.empty{text-align:center;color:var(--mu);padding:48px 0}
+#toast{position:fixed;left:50%;bottom:calc(86px + var(--sb));transform:translateX(-50%);background:var(--ac);color:#04201d;padding:9px 18px;border-radius:999px;z-index:20;display:none;font-weight:700;max-width:90vw}
+@media(max-width:480px){.logo{font-size:15px}.grid{gap:8px}.card{padding:12px}}
+@media(min-width:860px){:root{--rail:92px}nav{top:0;bottom:0;left:0;transform:none;width:var(--rail);border-radius:0;border-width:0 1px 0 0;flex-direction:column;justify-content:flex-start;padding:calc(80px + env(safe-area-inset-top)) 8px 8px;gap:6px;background:var(--bg)}main{padding-bottom:40px}#toast{bottom:30px}}
+@media(max-height:480px) and (orientation:landscape){nav{display:none}main{padding-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>${$("#h",c).value}<script>${$("#j",c).value.replace(/<\/script/gi,"<\\/script")}<\/script>`;
+ $("#go",c).onclick=()=>$("#fr",c).srcdoc=doc();$("#dl",c).onclick=()=>dl("page.html",new Blob([doc()],{type:"text/html"}));$("#go",c).click()});
+
+/* device */
+add("device","device","📱","裝置／瀏覽器資訊","Device & Browser","螢幕、視窗、語言、方向","資料皆由瀏覽器如實回報，部分欄位可能因隱私設定而缺漏。",c=>{
+ const up=async()=>{const s=screen,n=navigator,rows=[["螢幕解析度",s.width+" × "+s.height],["可用螢幕",s.availWidth+" × "+s.availHeight],["網頁可見尺寸",innerWidth+" × "+innerHeight],["像素比",devicePixelRatio],["色彩深度",s.colorDepth+" bit"],["方向",(s.orientation&&s.orientation.type)||(innerWidth>innerHeight?"landscape":"portrait")],["瀏覽器 UA",n.userAgent],["平台",n.userAgentData?.platform||n.platform||"未提供"],["語言",n.language],["邏輯處理器數",n.hardwareConcurrency||"未提供"],["記憶體（概估）",n.deviceMemory?n.deviceMemory+" GB":"未提供"],["觸控點數",n.maxTouchPoints],["時區",Intl.DateTimeFormat().resolvedOptions().timeZone],["網路狀態",n.onLine?"瀏覽器回報：在線":"瀏覽器回報：離線"],["Cookie 啟用",n.cookieEnabled?"是":"否"]];
+  try{if(n.getBattery){const b=await n.getBattery();rows.push(["電池",Math.round(b.level*100)+"%（"+(b.charging?"充電中":"未充電")+"）"])}else rows.push(["電池","此瀏覽器未提供"])}catch(e){rows.push(["電池","無法取得"])}
+  if(c.isConnected)c.innerHTML=res(rows)+`<div class=row><button class=g id=cp>複製全部</button></div>`;const cp=$("#cp",c);if(cp)cp.onclick=()=>copy(rows.map(r=>r.join(": ")).join("\n"))};
+ up();addEventListener("resize",up);later(()=>removeEventListener("resize",up))});
+add("colortest","device","▣","色彩測試","Color Test","全螢幕純色檢查壞點","點擊畫面切換顏色，按 Esc 或長按離開。",c=>{
+ c.innerHTML=`<p class=help>點擊下方按鈕進入全螢幕測試。</p><button id=go>開始</button>`;
+ $("#go",c).onclick=()=>{const cols=["#000","#fff","#f00","#0f0","#00f","#808080"];let i=0;const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:"+cols[0]+";display:grid;place-items:end center;padding:20px;color:#888;font-size:12px;cursor:pointer";d.textContent="點擊切換・Esc 結束";
+  const close=()=>{d.remove();document.removeEventListener("keydown",k)};const k=e=>e.key=="Escape"&&close();d.onclick=()=>{i++;if(i>=cols.length)close();else d.style.background=cols[i]};document.addEventListener("keydown",k);document.body.append(d)}});
+
+/* edu */
+add("times","edu","×","乘法表","Multiplication Table","1–20 乘法表","",c=>{c.innerHTML=`<div class=row><input id=n type=number value=9 min=1 max=20><span class=note>顯示 1 ~ N 的乘法表</span></div><div style="overflow:auto"><table id=t></table></div>`;
+ const up=()=>{const n=Math.min(20,Math.max(1,+$("#n",c).value|0));let h="<tr><th>×</th>"+Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join("")+"</tr>";for(let a=1;a<=n;a++){h+=`<tr><th>${a}</th>`;for(let b=1;b<=n;b++)h+=`<td>${a*b}</td>`;h+="</tr>"}$("#t",c).innerHTML=h};$("#n",c).oninput=up;up()});
+add("quiz","edu","?","數學練習／隨機數學題","Math Quiz","加減乘除隨機題目","",c=>{
+ c.innerHTML=`<div class=row><select id=op><option value=+>加法</option><option value=->減法</option><option value=*>乘法</option><option value=/>除法</option><option value=m>混合</option></select><select id=lv><option value=10>簡單</option><option value=50>普通</option><option value=200>困難</option></select></div><div class=big id=q></div><div class=row><input id=a type=number placeholder="你的答案"><button id=ck>檢查</button><button class=g id=nx>下一題</button></div><p class=note id=m></p>`;
+ let ans=0,ok=0,tot=0;const R=n=>1+Math.floor(Math.random()*n);
+ const nq=()=>{let o=$("#op",c).value;if(o=="m")o="+-*/"[R(4)-1];const L=+$("#lv",c).value;let a=R(L),b=R(L);if(o=="-"&&b>a)[a,b]=[b,a];if(o=="*"){a=R(Math.min(L,20));b=R(Math.min(L,20))}if(o=="/"){b=R(Math.min(L,12));a=b*R(Math.min(L,12))}
+  ans=eval(a+o+b);$("#q",c).textContent=`${a} ${o=="*"?"×":o=="/"?"÷":o} ${b} = ?`;$("#a",c).value="";$("#m",c).textContent=`得分 ${ok}/${tot}`;$("#a",c).focus()};
+ $("#ck",c).onclick=()=>{const v=$("#a",c).value;if(v===""){$("#m",c).textContent="請先輸入答案";return}tot++;if(+v==ans){ok++;$("#m",c).textContent="✔ 正確！得分 "+ok+"/"+tot;setTimeout(nq,700)}else $("#m",c).textContent=`✘ 再試試（得分 ${ok}/${tot}）`};
+ $("#nx",c).onclick=nq;$("#a",c).onkeydown=e=>e.key=="Enter"&&$("#ck",c).click();c.querySelectorAll("select").forEach(s=>s.onchange=nq);nq()});
+add("vocab","edu","Abc","英文單字紀錄","Vocabulary","記錄單字與意思，儲存在本機","",c=>{
+ c.innerHTML=`<div class=row><input id=w placeholder="單字"><input id=m placeholder="意思"><button id=add>新增</button></div><div id=l></div>`;let L=ld("vocab",[]);
+ const r=()=>{$("#l",c).innerHTML=L.length?L.map((x,i)=>`<div class=todo><span><b>${esc(x.w)}</b>　${esc(x.m)}</span><button class=g data-x=${i}>✕</button></div>`).join(""):'<div class=empty>還沒有單字</div>';sv("vocab",L)};
+ $("#add",c).onclick=()=>{const w=$("#w",c).value.trim();if(!w){toast("請輸入單字");return}L.unshift({w,m:$("#m",c).value.trim()});$("#w",c).value=$("#m",c).value="";r()};$("#l",c).onclick=e=>{if(e.target.dataset.x!=null){L.splice(e.target.dataset.x,1);r()}};r()});
+
+
+/* ---------- accounts ---------- */
+const bi=(z,e)=>S.lang=="zh"?z:e;
+let AC=ld("acct",{users:{},cur:null});if(!AC||typeof AC!=="object"||typeof AC.users!=="object"||!AC.users)AC={users:{},cur:null};
+const saveAC=()=>sv("acct",AC);
+const curUser=()=>AC.cur&&AC.users[AC.cur]?AC.cur:null;
+const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const rsalt=()=>{const a=new Uint8Array(16);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return hx(a)};
+async function hashPw(pw,salt){const e=new TextEncoder();
+ if(window.crypto&&crypto.subtle){try{const k=await crypto.subtle.importKey("raw",e.encode(pw),"PBKDF2",false,["deriveBits"]);return hx(await crypto.subtle.deriveBits({name:"PBKDF2",salt:e.encode(salt),iterations:150000,hash:"SHA-256"},k,256))}catch(_){}}
+ let h1=0xdeadbeef,h2=0x41c6ce57;const s=salt+pw;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}return"f"+(h1>>>0).toString(16)+(h2>>>0).toString(16)}
+let amode="login";
+function acctView(){const u=curUser(),rec=u&&AC.users[u];let h=`<h2>${bi("帳號","Account")}</h2>`;
+ if(!rec){const rg=amode=="reg";
+  h+=`<div class=seg><button class="${rg?"":"on"}" data-am=login>${bi("登入","Sign in")}</button><button class="${rg?"on":""}" data-am=reg>${bi("註冊","Create account")}</button></div>
+  <div class=f><input id=an autocomplete=username maxlength=20 placeholder="${bi("帳號名稱","Username")}"><input id=ap type=password autocomplete="${rg?"new-password":"current-password"}" placeholder="${bi("密碼（至少 6 個字元）","Password (6+ characters)")}">${rg?`<input id=ap2 type=password autocomplete=new-password placeholder="${bi("再輸入一次密碼","Confirm password")}">`:""}<button id=ago>${rg?bi("建立帳號","Create account"):bi("登入","Sign in")}</button><div class=note id=amsg></div></div>
+  <p class=help>${bi("帳號只存在這台裝置的瀏覽器裡，沒有伺服器，也不會上傳任何資料。","Accounts live only in this browser. There is no server and nothing is uploaded.")}</p>`}
+ else{h+=`<div class="me"><div class=avl>${esc([...rec.name][0].toUpperCase())}</div><div style="flex:1;min-width:0"><b style="font-size:17px;word-break:break-all">${esc(rec.name)}</b><div class=note>${bi("加入於 ","Joined ")}${new Date(rec.created).toLocaleDateString(S.lang=="zh"?"zh-TW":"en")}</div></div></div><div class=row><button class=g id=lgo>${bi("登出","Sign out")}</button></div>`}
+ if(rec)h+=`<h2>${bi("帳號管理","Manage")}</h2><div class=f><input id=op type=password autocomplete=current-password placeholder="${bi("目前密碼","Current password")}"><input id=np type=password autocomplete=new-password placeholder="${bi("新密碼（至少 6 個字元）","New password (6+ characters)")}"><button class=g id=cpw>${bi("變更密碼","Change password")}</button><div class=note id=pmsg></div></div><div class=row><button class=g id=del style="color:var(--err)">${bi("刪除這個帳號","Delete this account")}</button></div>`;
+ return h}
+function applyPrefs(){const r=document.documentElement;
+ if(/^#[0-9a-f]{6}$/i.test(S.accent||""))r.style.setProperty("--ac",S.accent);else r.style.removeProperty("--ac");
+ r.dataset.d=S.density=="compact"?"c":""}
+async function doAuth(){const n=$("#an").value.trim(),p=$("#ap").value,msg=$("#amsg"),key=n.toLowerCase(),b=$("#ago");
+ const er=(z,e)=>{msg.textContent=bi(z,e);msg.className="note err"};
+ if([...n].length<2||[...n].length>20)return er("帳號名稱需要 2–20 個字","Username must be 2–20 characters");
+ if(p.length<6)return er("密碼至少 6 個字元","Password must be at least 6 characters");
+ b.disabled=true;
+ try{
+  if(amode=="reg"){
+   if(p!==$("#ap2").value)return er("兩次輸入的密碼不一致","Passwords don't match");
+   if(AC.users[key])return er("這個帳號名稱已被使用","That username is taken");
+   const salt=rsalt();AC.users[key]={name:n,salt,hash:await hashPw(p,salt),created:Date.now()};AC.cur=key;saveAC();toast(bi("註冊成功","Account created"))}
+  else{const u=AC.users[key];if(!u||u.hash!==await hashPw(p,u.salt))return er("帳號或密碼錯誤","Wrong username or password");AC.cur=key;saveAC();toast(bi("已登入","Signed in"))}
+  amode="login";applyPrefs();render()}
+ finally{b.disabled=false}}
+async function changePw(){const u=AC.users[AC.cur],msg=$("#pmsg"),o=$("#op").value,np=$("#np").value;
+ const er=(z,e)=>{msg.textContent=bi(z,e);msg.className="note err"};
+ if(np.length<6)return er("新密碼至少 6 個字元","New password must be at least 6 characters");
+ if(u.hash!==await hashPw(o,u.salt))return er("目前密碼不正確","Current password is wrong");
+ u.salt=rsalt();u.hash=await hashPw(np,u.salt);saveAC();$("#op").value=$("#np").value="";msg.className="note";msg.textContent=bi("密碼已更新","Password updated")}
+function exportBackup(){const d={};try{Object.keys(localStorage).filter(k=>k.startsWith("qene_")&&k!="qene_acct").forEach(k=>d[k]=localStorage.getItem(k))}catch(_){}
+ dl("qene-backup.json",new Blob([JSON.stringify({app:"qene",v:1,data:d})],{type:"application/json"}));toast(bi("已匯出","Exported"))}
+function importBackup(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=="qene"||typeof j.data!=="object"||!j.data)throw 0;
+  Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith("qene_")&&k!="qene_acct"&&typeof v=="string")localStorage.setItem(k,v)});toast(bi("已匯入，重新載入中…","Imported, reloading…"));setTimeout(()=>location.reload(),700)}catch(_){toast(bi("這不是有效的備份檔","Not a valid backup file"))}};r.onerror=()=>toast(bi("無法讀取檔案","Cannot read file"));r.readAsText(f)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.am){amode=b.dataset.am;render();return}
+
+ switch(b.id){
+  case"ago":doAuth();break;
+  case"lgo":AC.cur=null;saveAC();applyPrefs();render();toast(bi("已登出","Signed out"));break;
+  case"cpw":changePw();break;
+  case"del":if(confirm(bi("確定刪除這個帳號？此操作無法復原。","Delete this account? This cannot be undone."))){delete AC.users[AC.cur];AC.cur=null;saveAC();applyPrefs();render();toast(bi("帳號已刪除","Account deleted"))}break;
+  case"pcr":delete S.accent;save();applyPrefs();render();break;
+  case"bke":exportBackup();break;
+  case"bki":$("#bkf").click();break}});
+document.addEventListener("change",e=>{const x=e.target;
+ if(x.id=="pc"){S.accent=x.value;save();applyPrefs()}
+ else if(x.id=="pd"){S.density=x.value=="compact"?"compact":"comfy";save();applyPrefs()}
+ else if(x.id=="ps"){S.startTab=["home","tools","fav"].includes(x.value)?x.value:"home";save()}
+ else if(x.id=="bkf"){importBackup(x.files[0]);x.value=""}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&["an","ap","ap2"].includes(e.target.id))doAuth();else if(e.key=="Enter"&&["op","np"].includes(e.target.id))changePw()});
+
+
+add("loan","calc","$","貸款試算","Loan Calculator","本息平均攤還的月付金與總利息","輸入貸款金額、年利率與年數。",c=>{
+ c.innerHTML=`<div class=row><input id=p type=number min=0 step=any placeholder="${bi("貸款金額","Loan amount")}"><input id=r type=number min=0 step=any placeholder="${bi("年利率 %","Annual rate %")}"><input id=y type=number min=0 step=any placeholder="${bi("年數","Years")}"></div><div id=o></div>`;
+ c.addEventListener("input",()=>{const P=+$("#p",c).value,R=+$("#r",c).value/1200,n=Math.round(+$("#y",c).value*12);if(!(P>0&&n>0)){$("#o",c).innerHTML="";return}
+  const m=R?P*R/(1-Math.pow(1+R,-n)):P/n;$("#o",c).innerHTML=res([[bi("每月還款","Monthly payment"),fmt(Math.round(m*100)/100)],[bi("總還款","Total repaid"),fmt(Math.round(m*n))],[bi("總利息","Total interest"),fmt(Math.round(m*n-P))]])})});
+add("compound","calc","%↗","複利試算","Compound Growth","依本金、每月投入與年報酬試算","每月複利，只是試算，不構成投資建議。",c=>{
+ c.innerHTML=`<div class=row><input id=p type=number min=0 step=any placeholder="${bi("本金","Principal")}"><input id=m type=number min=0 step=any placeholder="${bi("每月投入","Monthly deposit")}"></div><div class=row><input id=r type=number step=any placeholder="${bi("年報酬 %","Annual return %")}"><input id=y type=number min=0 step=any placeholder="${bi("年數","Years")}"></div><div id=o></div>`;
+ c.addEventListener("input",()=>{const P=+$("#p",c).value,M=+$("#m",c).value,R=+$("#r",c).value/1200,n=Math.round(+$("#y",c).value*12);if(!(n>0&&(P>0||M>0))){$("#o",c).innerHTML="";return}
+  const g=Math.pow(1+R,n),fv=P*g+M*(R?(g-1)/R:n),inv=P+M*n;$("#o",c).innerHTML=res([[bi("期末金額","Final amount"),fmt(Math.round(fv))],[bi("總投入","Total deposited"),fmt(inv)],[bi("投資收益","Gains"),fmt(Math.round(fv-inv))]])})});
+add("ledger","daily","$","記帳本","Ledger","記錄收入與支出，存在本機","自動儲存在本機。",c=>{
+ let G=ld("ledger",[]);
+ c.innerHTML=`<div class=row><select id=ty><option value=-1>${bi("支出","Expense")}</option><option value=1>${bi("收入","Income")}</option></select><input id=amt type=number min=0 step=any placeholder="${bi("金額","Amount")}"><input id=nt maxlength=40 placeholder="${bi("備註","Note")}"></div><div class=row><button id=add>${bi("新增","Add")}</button></div><div id=s></div><div id=l></div>`;
+ const r=()=>{const inc=G.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),ex=-G.filter(x=>x.a<0).reduce((a,x)=>a+x.a,0);
+  $("#s",c).innerHTML=res([[bi("收入合計","Total income"),fmt(inc)],[bi("支出合計","Total expense"),fmt(ex)],[bi("餘額","Balance"),fmt(inc-ex)]]);
+  $("#l",c).innerHTML=G.length?G.map((x,i)=>`<div class=todo><span>${esc(x.t)}　<b>${x.a>0?"+":"−"}${fmt(Math.abs(x.a))}</b>　${esc(x.n||"")}</span><button class=g data-x=${i}>✕</button></div>`).join(""):`<div class=empty>${bi("還沒有記錄","No records yet")}</div>`;sv("ledger",G)};
+ $("#add",c).onclick=()=>{const a=+$("#amt",c).value;if(!(a>0))return toast(bi("請輸入金額","Enter an amount"));G.unshift({a:a*(+$("#ty",c).value),n:$("#nt",c).value.trim(),t:new Date().toLocaleDateString()});$("#amt",c).value=$("#nt",c).value="";r()};
+ $("#l",c).onclick=e=>{const b=e.target.closest("[data-x]");if(b){G.splice(b.dataset.x,1);r()}};r()});
+add("habit","daily","✓","習慣打卡","Habit Tracker","每天打卡並累計連續天數","新增習慣，每天點一次打卡。",c=>{
+ const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");let H=ld("habit",[]);
+ const streak=h=>{const d=new Date();if(!h.d.includes(key(d)))d.setDate(d.getDate()-1);let n=0;while(h.d.includes(key(d))){n++;d.setDate(d.getDate()-1)}return n};
+ c.innerHTML=`<div class=row><input id=n maxlength=30 placeholder="${bi("新增習慣…","New habit…")}"><button id=add>${bi("新增","Add")}</button></div><div id=l></div>`;
+ const r=()=>{const k=key(new Date());$("#l",c).innerHTML=H.length?H.map((h,i)=>{const s=streak(h),dn=h.d.includes(k);return`<div class=todo><span><b>${esc(h.n)}</b>　${bi("連續 "+s+" 天",s+"-day streak")}</span><button class="${dn?"g":""}" data-t=${i}>${dn?bi("已完成 ✓","Done ✓"):bi("今天完成","Done today")}</button><button class=g data-x=${i}>✕</button></div>`}).join(""):`<div class=empty>${bi("還沒有習慣","No habits yet")}</div>`;sv("habit",H)};
+ $("#add",c).onclick=()=>{const n=$("#n",c).value.trim();if(!n)return toast(bi("請輸入名稱","Enter a name"));H.unshift({n,d:[]});$("#n",c).value="";r()};
+ $("#l",c).onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=key(new Date());if(b.dataset.x!=null)H.splice(b.dataset.x,1);else if(b.dataset.t!=null){const h=H[b.dataset.t];h.d=h.d.includes(k)?h.d.filter(v=>v!=k):[...h.d,k]}r()};r()});
+
+/* ---------- UI shell ---------- */
+const T={zh:{search:"搜尋工具（中文／English／分類）",home:"首頁",tools:"工具",fav:"收藏",set:"設定",acct:"帳號",none:"找不到符合的工具，試試其他關鍵字",nofav:"還沒有收藏。開啟工具後點 ☆ 即可加入。",recent:"最近使用",back:"返回"},en:{search:"Search tools (中文 / English / category)",home:"Home",tools:"Tools",fav:"Favorites",set:"Settings",acct:"Account",none:"No tools found. Try another keyword.",nofav:"No favorites yet. Open a tool and tap ☆.",recent:"Recent",back:"Back"}};
+const t=k=>T[S.lang][k],nm=x=>S.lang=="zh"?x.zh:x.en,cn=k=>CATS[k][S.lang=="zh"?0:1];
+let tab="home",q="",cur=null;
+const card=x=>`<button class="card" data-id="${x.id}"><div class=ic>${esc(x.ic)}</div><div><b>${esc(nm(x))}</b><span class=d>${esc(x.desc||(S.lang=="zh"?x.en:x.zh))}</span></div>${S.fav.includes(x.id)?'<i class=star>★</i>':""}</button>`;
+const sect=(title,arr)=>arr.length?`<h2>${title}<small>${arr.length}</small></h2><div class="grid ${S.layout=="list"?"list":""}">${arr.map(card).join("")}</div>`:"";
+const match=x=>{if(!q)return true;const s=q.toLowerCase();return[x.zh,x.en,x.desc,CATS[x.cat][0],CATS[x.cat][1]].join(" ").toLowerCase().includes(s)};
+function render(){
+ const m=$("#main");$("#q").placeholder=t("search");applyPrefs();
+ $("#nav").innerHTML=[["home","⌂"],["tools","▦"],["fav","★"],["acct",curUser()?`<span class="av">${esc([...AC.users[curUser()].name][0].toUpperCase())}</span>`:"◉"],["set","⚙"]].map(([k,i])=>`<button data-tab=${k} class="${tab==k&&!q?"on":""}"><i>${i}</i>${t(k=="set"?"set":k)}</button>`).join("");
+ let h="";
+ if(q||tab=="tools"||tab=="home"){const list=TOOLS.filter(match);
+  if(!q&&tab=="home"){const rc=S.recent.map(id=>TOOLS.find(x=>x.id==id)).filter(Boolean).slice(0,6),fv=TOOLS.filter(x=>S.fav.includes(x.id));h+=sect(t("recent"),rc)+sect("★ "+t("fav"),fv)}
+  Object.keys(CATS).forEach(k=>h+=sect(cn(k),list.filter(x=>x.cat==k)));if(!list.length)h=`<div class=empty>${t("none")}</div>`}
+ else if(tab=="fav"){const f=TOOLS.filter(x=>S.fav.includes(x.id));h=f.length?sect(t("fav"),f):`<div class=empty>${t("nofav")}</div>`}
+ else if(tab=="acct")h=acctView();
+ else h=settings();
+ m.innerHTML=h}
+function prefRows(o){const ac=/^#[0-9a-f]{6}$/i.test(S.accent||"")?S.accent:"#52e3d1",st=S.startTab||"home",dn=S.density||"comfy";
+ return`<div><span>${bi("主色","Accent color")}</span><span class=ctl><input type=color id=pc value="${ac}"><button class=g id=pcr>${bi("重設","Reset")}</button></span></div>
+ <div><span>${bi("卡片密度","Card density")}</span><select id=pd style="width:auto">${o("comfy",bi("標準","Comfortable"),dn)}${o("compact",bi("緊湊","Compact"),dn)}</select></div>
+ <div><span>${bi("起始頁","Start page")}</span><select id=ps style="width:auto">${o("home",bi("首頁","Home"),st)}${o("tools",bi("工具","Tools"),st)}${o("fav",bi("收藏","Favorites"),st)}</select></div>
+ <div><span>${bi("資料備份","Backup")}</span><span class=ctl><button class=g id=bke>${bi("匯出","Export")}</button><button class=g id=bki>${bi("匯入","Import")}</button><input type=file id=bkf accept=".json,application/json" hidden></span></div>`}
+function settings(){const o=(v,l,c)=>`<option value=${v} ${c==v?"selected":""}>${l}</option>`;
+ return`<h2>${t("set")}</h2><div class=res><div><span>主題 Theme</span><select id=s1 style="width:auto">${o("dark","深色 Dark",S.theme)}${o("light","淺色 Light",S.theme)}${o("system","系統 System",S.theme)}</select></div>
+ <div><span>語言 Language</span><select id=s2 style="width:auto">${o("zh","繁體中文",S.lang)}${o("en","English",S.lang)}</select></div>
+ <div><span>排列 Layout</span><select id=s3 style="width:auto">${o("grid","網格 Grid",S.layout)}${o("list","清單 List",S.layout)}</select></div>${prefRows(o)}</div>
+ <div class=row><button class=g id=clr style="color:var(--err)">清除本機資料 Clear data</button></div>
+ <h2>關於青魚工具箱 About</h2><div class=res><div><span>版本</span><b>Qene Toolbox ${VER}</b></div><div><span>運作</span><b>純離線，無廣告、無追蹤、無外部連線</b></div><div><span>資料</span><b>僅存於本機 localStorage</b></div><div><span>工具數</span><b>${TOOLS.length}</b></div></div>`}
+function theme(){const th=S.theme=="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):S.theme;document.documentElement.dataset.t=th;document.documentElement.lang=S.lang=="zh"?"zh-Hant":"en";const lg=$(".logo");if(lg&&S.lang=="zh"&&lg.textContent!="青魚工具箱")lg.innerHTML="<b>青魚</b>工具箱"}
+function open(id){const x=TOOLS.find(v=>v.id==id);if(!x)return;cur=x;S.recent=[id,...S.recent.filter(v=>v!=id)].slice(0,12);save();
+ const p=$("#tool");p.innerHTML=`<div class=th><button class=g id=bk>← ${t("back")}</button><h1>${esc(nm(x))}</h1><button class=g id=fv>${S.fav.includes(id)?"★":"☆"}</button></div><div class=tb><p class=help>${esc(x.help||x.desc)}</p><div id=body></div></div>`;
+ p.classList.add("open");p.scrollTop=0;$("#bk").onclick=close;$("#fv").onclick=()=>{S.fav=S.fav.includes(id)?S.fav.filter(v=>v!=id):[...S.fav,id];save();$("#fv").textContent=S.fav.includes(id)?"★":"☆";toast(S.fav.includes(id)?"已收藏":"已取消收藏")};
+ try{x.fn($("#body"))}catch(e){$("#body").innerHTML=`<p class="note err">此工具發生錯誤：${esc(e.message)}</p>`;console.error(e)}history.pushState({tool:id},"")}
+function close(fromPop){cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];$("#tool").classList.remove("open");$("#tool").innerHTML="";cur=null;render();if(fromPop!==true&&history.state&&history.state.tool)history.back()}
+addEventListener("popstate",()=>{if(cur)close(true)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b&&!$("#tool").contains(b))open(b.dataset.id);const n=e.target.closest("[data-tab]");if(n){tab=n.dataset.tab;q="";$("#q").value="";render();scrollTo(0,0)}
+ if(e.target.id=="clr"&&confirm("確定清除所有本機資料？此操作無法復原。\nClear all local data?")){try{Object.keys(localStorage).filter(k=>k.startsWith("qene_")).forEach(k=>localStorage.removeItem(k))}catch(_){}S={theme:"dark",lang:"zh",layout:"grid",fav:[],recent:[]};AC={users:{},cur:null};amode="login";applyPrefs();theme();render();toast("已清除")}});
+document.addEventListener("change",e=>{const m={s1:"theme",s2:"lang",s3:"layout"}[e.target.id];if(m){S[m]=e.target.value;save();theme();render()}});
+$("#q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",theme);
+addEventListener("error",e=>console.error(e.message));
+const DP="青魚工具箱=Qene Toolbox|青魚=Qene |工具箱=Toolbox|執行=Run|複製結果=Copy result|清除已完成=Clear done|清除本機資料 Clear data=Clear local data|清除=Clear|結果=Result|輸入文字…=Type text…|貼上或輸入文字…=Paste or type text…|請先輸入內容=Please enter something first|錯誤：=Error: |已複製 Copied=Copied|沒有可複製的結果=Nothing to copy|沒有內容=Nothing here|已收藏=Added to favorites|已取消收藏=Removed from favorites|開始=Start|暫停=Pause|繼續=Resume|分圈=Lap|重設=Reset|第 =Lap | 圈=|新增待辦…=New to-do…|新增品項…=New item…|新增=Add|目前沒有待辦事項=No to-dos yet|清單是空的=List is empty|寫點什麼…=Write something…|已自動儲存=Auto-saved|複製全部=Copy all|複製雜湊=Copy hash|複製=Copy|下載 .txt=Download .txt|下載 PNG=Download PNG|下載 .html=Download .html|另存為文字檔=Save as text file|清空=Empty|還沒有單字=No words yet|單字=Word|意思=Meaning|請輸入單字=Enter a word|產生=Generate|請先產生=Generate first|不重複=Unique|大寫=Upper|小寫=Lower|數字=Digits|符號=Symbols|請選擇字元類型，長度 4–128=Pick character types, length 4–128|抽！=Draw!|擲硬幣=Flip|擲=Roll|正面=Heads|反面=Tails|累計：=Total: |請先輸入名單=Enter a list first|比較=Compare|原文=Original|新文=Modified|格式化=Format|壓縮=Minify|檢查=Check|編碼=Encode|解碼=Decode|完整網址編碼=Encode full URL|反轉字元=Reverse characters|反轉行序=Reverse lines|單字首字大寫=Title case|句首大寫=Sentence case|數字大小=Numeric|隨機=Shuffle|清除重複並略過空行=Dedupe, skip blanks|清除重複行=Remove duplicates|頭尾空白=Trim ends|多餘空白縮成一格=Collapse spaces|刪除空行=Delete blank lines|刪除所有空白=Delete all spaces|平鋪=Tiled|置中=Center|右下角=Bottom right|馬賽克=Mosaic|純色遮蓋=Solid cover|自由比例=Free ratio|套用裁切=Apply crop|套用=Apply|還原=Restore|右轉90°=Rotate right|左轉90°=Rotate left|水平翻轉=Flip horizontal|垂直翻轉=Flip vertical|灰階=Grayscale|轉換並下載=Convert & download|品質=Quality|縮放=Scale|選擇圖片=Choose image|這不是圖片檔=Not an image file|無法讀取此圖片=Cannot read this image|此瀏覽器不支援該格式=Format not supported by this browser|縮放比例無效=Invalid scale|點擊圖片取得顏色=Click the image to pick a color|座標=Position|檔名=File name|類型=Type|大小=Size|最後修改=Last modified|計算中…=Calculating…|尺寸=Dimensions|比例=Aspect ratio|檔案大小=File size|約略像素=Megapixels|相差天數=Days apart|相差週數=Weeks apart|方向=Direction|結果日期=Result date|天=days|總字元（含空白）=Characters (with spaces)|不含空白=Without spaces|中文字=CJK characters|英文單字=English words|中英文合計=Total words|行數=Lines|段落=Paragraphs|UTF-8 位元組=UTF-8 bytes|個數=Count|總和=Sum|平均=Mean|中位數=Median|最小=Min|最大=Max|最大公因數=GCD|最小公倍數=LCM|請輸入至少兩個正整數=Enter at least two positive integers|請輸入非負數字=Enter non-negative numbers|算式錯誤=Invalid expression|無法計算=Cannot compute|矩形=Rectangle|圓形=Circle|三角形=Triangle|長方體=Cuboid|圓柱=Cylinder|球體=Sphere|面積=Area|體積=Volume|長度=Length|重量=Weight|速度=Speed|時間=Time|資料=Data|溫度=Temperature|是閏年=Is a leap year|不是閏年=Not a leap year|請輸入有效年份=Enter a valid year|時間到！=Time's up!|請設定時間=Set a time|專注 25 分鐘=Focus 25 min|休息 5 分鐘=Break 5 min|共 =|筆符合=matches|沒有符合=No matches|本地時間=Local time|現在=Now|格式無法辨識=Unrecognized format|請輸入數字=Enter a number|範圍或數量無效=Invalid range or count|螢幕解析度=Screen resolution|網頁可見尺寸=Viewport size|可用螢幕=Available screen|像素比=Pixel ratio|色彩深度=Color depth|平台=Platform|語言=Language|觸控點數=Touch points|時區=Time zone|電池=Battery|此瀏覽器未提供=Not provided by this browser|未提供=Not provided|無法取得=Unavailable|點擊切換・Esc 結束=Tap to switch · Esc to exit|雜湊=Hash|已清除=Cleared|找不到符合的工具，試試其他關鍵字=No tools found. Try another keyword.|還沒有收藏。開啟工具後點 ☆ 即可加入。=No favorites yet. Open a tool and tap ☆.|最近使用=Recent|關於青魚工具箱 About=About|主題 Theme=Theme|語言 Language=Language|排列 Layout=Layout|深色 Dark=Dark|淺色 Light=Light|系統 System=System|網格 Grid=Grid|清單 List=List|版本=Version|運作=Works|純離線，無廣告、無追蹤、無外部連線=Fully offline. No ads, no tracking, no network calls|僅存於本機 localStorage=Stored only in this browser|工具數=Tools|加減乘除與括號=Basic arithmetic with brackets|百分比、佔比與增減率=Percent, ratio and change|平均、中位數、總和=Mean, median, sum|輸入多個正整數=Enter several positive integers|長度、重量、溫度、資料量等=Length, weight, temperature, data…|矩形、圓、三角形、長方體、圓柱、球=Rectangle, circle, cuboid, cylinder, sphere|速度、距離、時間互算=Speed, distance, time|兩日期相差天數，或加減天數=Days between dates or add days|字數、字元、中英文統計=Words, characters, CJK/English|大寫、小寫、首字大寫=Upper, lower, title case|逐行排序=Sort lines|移除重複行=Remove duplicate lines|去除多餘空白與空行=Strip extra spaces and blank lines|反轉字元或行序=Reverse text or lines|格式化、壓縮、驗證 JSON=Format, minify, validate JSON|支援 UTF-8 中文=UTF-8 safe|逐行比對兩段文字=Line-by-line diff|基本語法即時預覽=Live preview|尺寸、格式、大小=Size, format, file size|PNG / JPEG / WebP、品質與縮放=PNG / JPEG / WebP, quality, scale|圖片簡易編輯與預覽=Simple edit & preview|點圖取得 HEX / RGB=Click to get HEX / RGB|文字水印：平鋪、置中、右下角=Text watermark: tiled, center, corner|以百分比或固定比例裁切=Crop by percent or ratio|遮蓋水印、車牌、個資區域=Cover watermarks, plates, private areas|大小、類型、修改時間、SHA-256=Size, type, modified time, SHA-256|開啟本機文字檔並可另存=Open and save local text files|毫秒計時與分圈=Millisecond timing with laps|結束時響鈴=Rings when done|25 分專注＋5 分休息=25 min focus + 5 min break|使用本機時區資料=Uses built-in time zone data|指定範圍與數量=Custom range and count|從名單中抽出=Pick from a list|1–10 顆六面骰=Roll 1–10 dice|使用瀏覽器安全亂數=Secure browser randomness|自動儲存在本機=Saved locally|自動儲存、可下載=Auto-saved, downloadable|一次最多 50 筆=Up to 50 at a time|即時顯示符合結果=Live match results|Unix 秒／毫秒 ↔ 日期=Unix s/ms ↔ date|三欄編輯並在沙盒中預覽=Edit and preview in a sandbox|螢幕、視窗、瀏覽器、語言、方向=Screen, viewport, browser, language|全螢幕純色檢查壞點=Full-screen colors to find dead pixels|1–20 乘法表=1–20 times table|加減乘除隨機題目=Random arithmetic questions|記錄單字與意思，儲存在本機=Save words locally|使用按鈕或鍵盤輸入算式，按等號計算。=Use the keys or keyboard, then press equals.|填入數字即時計算。=Results update as you type.|貼上文字即時統計。=Paste text for live counts.|選擇圖片，資料只在本機處理。=Pick an image. Everything stays on your device.|選擇類別與單位。=Choose a category and units.|檔案不會上傳，全部在本機計算。大型檔案可能較慢。=Files never leave your device. Large files may be slow.|選擇形狀並輸入尺寸。=Pick a shape and enter sizes.|輸入西元年份。=Enter a year.|每行一項。=One item per line.|每行一個選項。=One option per line.|選圖後調整文字、大小、透明度、位置，再下載。全部在本機處理。=Pick an image, adjust text, size, opacity and position, then download. All processing is local.|輸入位置與大小（百分比），預覽暗區以外會被保留。可選常用比例。=Enter position and size in percent. The bright area is kept. Presets are available.|注意：離線網頁無法智慧「還原」被水印蓋住的內容，這裡只能用馬賽克或純色遮蓋指定區域。=Note: an offline page cannot intelligently restore what a watermark covers. This tool can only mosaic or cover a chosen area.|密碼只在本機產生，不會儲存或上傳。=Passwords are generated locally and never stored or uploaded.|資料皆由瀏覽器如實回報，部分欄位可能因隱私設定而缺漏。=Values are reported honestly by your browser; some may be missing for privacy reasons.|預覽於獨立沙盒 iframe 執行，不能存取本頁資料。=The preview runs in an isolated sandbox and cannot access this page.|輸入 #3fd4c4、rgb(63,212,196) 或 hsl(174,64%,54%)。=Enter #3fd4c4, rgb(63,212,196) or hsl(174,64%,54%).|時區資料來自瀏覽器內建，不需網路。=Time zones come from the browser. No network needed.|距離 (km)=Distance (km)|時間 (小時)=Time (hours)|速度 (km/h)=Speed (km/h)|三欄中恰好留空一欄。=Leave exactly one field empty.|測試文字=Test text|樣式=Pattern|旗標=Flags|你的答案=Your answer|下一題=Next|加法=Add|減法=Subtract|乘法=Multiply|除法=Divide|混合=Mixed|簡單=Easy|普通=Medium|困難=Hard|正確！得分=Correct! Score|再試試（得分=Try again (score|請先輸入答案=Enter an answer first|得分=Score|分=min|秒=s|小時=h|日=day|週=week|坪=ping|節=kn|最小值、最大值、數量=Min, max, count|範圍=Range|數量=Count|本息平均攤還的月付金與總利息=Monthly payment and total interest|輸入貸款金額、年利率與年數。=Enter amount, annual rate and years.|依本金、每月投入與年報酬試算=Estimate from principal, deposits and return|每月複利，只是試算，不構成投資建議。=Compounded monthly. An estimate only, not advice.|記錄收入與支出，存在本機=Log income and spending locally|自動儲存在本機。=Saved locally.|每天打卡並累計連續天數=Daily check-ins with streaks|新增習慣，每天點一次打卡。=Add a habit and tap once a day.".split("|").map(x=>x.split("=")).sort((a,b)=>b[0].length-a[0].length),DM=Object.fromEntries(DP),RX=new RegExp(DP.map(p=>p[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g"),HAN=/[\u3000-\u9fff\uff00-\uffef]/,TT=v=>v.replace(RX,m=>DM[m]);
+const obs=new MutationObserver(()=>tr());
+function tr(){if(S.lang!="en")return;obs.disconnect();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||!HAN.test(n.nodeValue))continue;n.nodeValue=TT(n.nodeValue)}
+ document.querySelectorAll("[placeholder],[title]").forEach(e=>{["placeholder","title"].forEach(a=>{const v=e.getAttribute(a);if(v&&HAN.test(v))e.setAttribute(a,TT(v))})});obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+applyPrefs();if(["home","tools","fav"].includes(S.startTab))tab=S.startTab;
+theme();render();tr();
+</script></body></html>
